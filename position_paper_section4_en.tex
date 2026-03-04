@@ -1,0 +1,42 @@
+﻿\documentclass[11pt]{article}
+\usepackage{fontspec}
+\usepackage{xeCJK}
+\setCJKmainfont{SimSun}
+
+\begin{document}
+
+\section{Alternative Views and Responses: Why We Still Advocate the Ego-motor Paradigm}
+The previous section argued that third-person data and non-action-conditioned predictive learning are structurally insufficient to recover the key variables required for closed-loop control. This section focuses on four mainstream counterarguments and responds to them in light of representative prior work, further clarifying our core position: the primary training signal for embodied learning should come from first-person action-conditioned data and intervention trajectories. Third-person observations, generative alignment, and symbolic planning can serve as important complements, but they are unlikely to replace the central training target of the Ego-motor control paradigm.
+
+\subsection{Alternative View 1: Third-Person Data Are More General and Easier to Scale}
+\textbf{Claim (strong form).} Third-person web videos cover broad scenarios at massive scale and do not require expensive equipment, making them better suited as training corpora for general-purpose embodied foundation models. By contrast, first-person paired data are costly and scarce, and may remain difficult to scale even when geometrically well aligned.
+
+\textbf{Response.} Third-person corpora provide substantial value in semantic coverage and visual priors (e.g., R3M~\cite{r3m2022}, VIMA~\cite{vima2023}), but "generality" should be assessed not only by coverage of observation distributions, but also by whether the data contain \emph{intervention variables required for executable control}. The core objective of embodied control is to learn how actions change future observations and task states, which requires exposure to action-conditioned distributions and counterfactual branches. Even at very large scale, third-person corpora that lack synchronized action ground truth, proprioception, and contact constraints can only provide passive understanding signals and are therefore unlikely to serve as the primary supervision for closed-loop control (see also analyses around RT-1~\cite{rt12023}).
+
+\subsection{Alternative View 2: Ego-motor Mappings Can Be Inferred from Third-Person Data via View Transformation}
+\textbf{Claim (strong form).} Since first-person observations differ mainly by viewpoint, one can convert third-person observations into first-person observations through novel-view synthesis, 3D reconstruction, or geometric transforms, thereby learning first-person control policies without collecting Ego-motor data.
+
+\textbf{Response.} View transformation can at most address consistency in observed appearance; it does not automatically generate action conditioning or intervention trajectories. The challenge of embodied control is not merely seeing, but also contact-time micro-adjustment, force regulation, and timing. These decisive variables are often unobservable in third-person video and thus cannot be reliably recovered through view transformation alone. In other words, even a perfect third-to-first-person conversion provides only a reparameterization of $p(o_t)$ and cannot, by itself, recover the required $p(o_{t+1}\mid h_t,a_t)$ or sufficient counterfactual branch coverage.
+
+Existing directions, such as augmenting fixed-camera demonstrations with novel-view synthesis~\cite{tian2024view} and using image translation to mitigate extrinsic mismatch~\cite{coholich2026sim2real}, do improve robustness. Yet their cost structure suggests that systems must introduce additional generative and alignment modules to compensate for distributional gaps, rather than directly obtaining action-conditioned supervision. Accordingly, view transformation is best treated as an \emph{augmentation tool} for Ego-motor data, not a replacement source.
+
+\subsection{Alternative View 3: Symbolic Planning Is Superior to End-to-End Predictive Control}
+\textbf{Claim (strong form).} Instead of relying on large models to predict actions end-to-end from observations, tasks should be decomposed into symbolic planning plus local control. Symbolic systems offer interpretability and compositional generalization while avoiding the fragility of end-to-end models.
+
+\textbf{Response.} Symbolic planning indeed offers advantages for interpretable task decomposition and long-horizon constraints (e.g., VIMA~\cite{vima2023}), but it does not eliminate the need for Ego-motor learning. Planning outputs must be instantiated by an executable closed-loop controller that operates under occlusion, contact, and uncertainty, while handling error accumulation and counterfactual branches in continuous spaces. Without first-person action-conditioned data, even a symbolically correct plan cannot be guaranteed executable in the physical world.
+
+From this perspective, the most suitable role of VLMs is as a "semantic interface layer": they can provide task decomposition, goal specification, and constraint generation to improve compositional planning, while low-level execution remains the responsibility of action-conditioned first-person policies. This is not a binary choice between end-to-end and symbolic approaches, but a layered system grounded in Ego-motor control: semantics and planning provide structure, while Ego-vision control provides closed-loop executability.
+
+\subsection{Alternative View 4: VR Controller Navigation Is Already Sufficient; Why Pursue Ego-motor Generalization?}
+\textbf{Claim (strong form).} VR controllers can directly provide usable human input, especially for navigation and simplified interaction. Rather than pursuing general Ego-motor learning, one can use controllers as the interface and avoid costly learning and transfer.
+
+\textbf{Response.} Controller interfaces are valuable for short-term deployment, but they are unlikely to replace the pursuit of general Ego-motor capabilities. First, controller input outsources cognition and control to humans, so the system does not learn reusable closed-loop policies and is difficult to scale without human intervention. Second, controller interfaces often bypass key difficulties in contact and force-control loops, limiting scalability to complex manipulation tasks. Third, controller interaction is less likely to yield transferable action representations across scenarios, because the input space is constrained and strongly shaped by user habits.
+
+More importantly, the core value of VR is not as a final control interface, but as a \emph{geometric aligner and data production engine}. Under first-person viewpoints, VR can provide observation--action co-origin alignment, placing relative geometric representations and action trajectories in a shared coordinate frame and thereby supplying scalable training signals for transferable Ego-motor policies. In short, controllers correspond to "human-operated" behavior, whereas Ego-motor learning aims at "system-learned" control: the former improves usability, the latter determines scalability.
+
+\textbf{Future research agenda:} (1) build scalable first-person observation--action data pipelines; (2) establish evaluation protocols centered on closed-loop executability; and (3) explore a systematic division of labor between the VLM interface layer and the Ego-motor control layer.
+
+\bibliographystyle{plain}
+\bibliography{references}
+
+\end{document}

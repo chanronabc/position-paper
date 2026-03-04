@@ -1,0 +1,262 @@
+\documentclass[10pt]{article}
+\usepackage[verbose, a4paper, hmargin=2.5cm, vmargin=2.5cm]{geometry}
+
+\usepackage{fontspec}
+\usepackage{ctex}
+\usepackage{paratype}
+
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{amsfonts}
+\usepackage{esint}
+\usepackage{stmaryrd}
+
+\usepackage[mathbf=sym]{unicode-math}
+\setmainfont{STIX Two Text}
+\setmathfont{STIX Two Math}
+
+\setsansfont{Arial}
+\setmonofont{Courier New}
+
+\usepackage{makecell}
+\usepackage{wasysym}
+\usepackage{pifont}
+\usepackage[export]{adjustbox}
+\usepackage{graphicx}
+\usepackage{mdframed}
+\usepackage{booktabs,array,multirow}
+\usepackage{tabularx}
+\usepackage{hyperref}
+\hypersetup{colorlinks=true, linkcolor=blue, filecolor=magenta, urlcolor=cyan,}
+\urlstyle{same}
+\usepackage[most]{tcolorbox}
+\definecolor{mygray}{RGB}{240,240,240}
+\tcbset{
+  colback=mygray,
+  boxrule=0pt,
+}
+\graphicspath{ {./images/} }
+\newcommand{\HRule}{\begin{center}\rule{0.9\linewidth}{0.2mm}\end{center}}
+\newcommand{\customfootnote}[1]{
+  \let\thefootnote\relax\footnotetext{#1}
+}
+\newcommand{\lt}{\mathrel{<}}
+\newcommand{\gt}{\mathrel{>}}
+\newcommand*\circled[1]{\tikz[baseline=(char.base)]{\node[shape=circle,draw,inner sep=1.5pt] (char) {\small #1};}}
+\setcounter{MaxMatrixCols}{256}
+\begin{document}
+CIE 6126 Assignment 1 — Solutions
+
+Boyan Li 119010142
+
+Notation (for Question 1). We order webpages as \(\left( {A,B,C,D,E,F}\right)\) . Let \({P}_{ij}\) be the probability of moving from page \(i\) to page \(j\) in one click, so \(P\) is row-stochastic. The PageRank (stationary distribution) is a row vector \(\pi\) satisfying
+
+\[
+\pi  = {\pi P},\;\mathop{\sum }\limits_{{i = 1}}^{6}{\pi }_{i} = 1,\;{\pi }_{i} \geq  0.
+\]
+
+Question 1
+
+\section*{(1) Transition matrix \(P\)}
+
+From the graph, the outgoing links are:
+
+\[
+A \rightarrow  \{ B,C,F\} ,\;B \rightarrow  \{ C,D,E,F\} ,\;C \rightarrow  \{ D,E\} ,
+\]
+
+\[
+D \rightarrow  \{ A,C,E,F\} ,\;E \rightarrow  \{ A\} ,\;F \rightarrow  \{ A,B,E\} .
+\]
+
+Hence
+
+\[
+P = \left( \begin{matrix} 0 & \frac{1}{3} & \frac{1}{3} & 0 & 0 & \frac{1}{3} \\  0 & 0 & \frac{1}{4} & \frac{1}{4} & \frac{1}{4} & \frac{1}{4} \\  0 & 0 & 0 & \frac{1}{2} & \frac{1}{2} & 0 \\  \frac{1}{4} & 0 & \frac{1}{4} & 0 & \frac{1}{4} & \frac{1}{4} \\  1 & 0 & 0 & 0 & 0 & 0 \\  \frac{1}{2} & \frac{1}{2} & 0 & 0 & \frac{1}{2} & 0 \end{matrix}\right) .
+\]
+
+(2) Basic PageRank vector (two methods)
+
+Method 1: Solve stationary equations. Solve \(\pi  = {\pi P}\) with \(\mathop{\sum }\limits_{i}{\pi }_{i} = 1\) . The unique stationary distribution is
+
+\[
+\pi  = \frac{1}{839}\left( {{222},{116},{126},{92},{157},{126}}\right) ,
+\]
+
+i.e.
+
+\[
+\pi  \approx  \left( {{0.2646007},{0.1382598},{0.1501788},{0.1096544},{0.1871275},{0.1501788}}\right) \text{ . }
+\]
+
+Method 2: Power iteration. Start from uniform distribution
+
+\[
+{\pi }^{\left( 0\right) } = \left( {\frac{1}{6},\frac{1}{6},\frac{1}{6},\frac{1}{6},\frac{1}{6},\frac{1}{6}}\right) ,\;{\pi }^{\left( k + 1\right) } = {\pi }^{\left( k\right) }P.
+\]
+
+For example,
+
+\[
+{\pi }^{\left( 1\right) } = \left( {\frac{19}{72},\frac{1}{9},\frac{5}{36},\frac{1}{8},\frac{2}{9},\frac{5}{36}}\right)  \approx  \left( {{0.2639},{0.1111},{0.1389},{0.1250},{0.2222},{0.1389}}\right) ,
+\]
+
+\[
+{\pi }^{\left( 2\right) } = \left( {\frac{259}{864},\frac{29}{216},\frac{127}{864},\frac{7}{72},\frac{151}{864},\frac{127}{864}}\right)  \approx  \left( {{0.2998},{0.1343},{0.1470},{0.0972},{0.1748},{0.1470}}\right) .
+\]
+
+As \(k \rightarrow  \infty ,{\pi }^{\left( k\right) } \rightarrow  \pi\) (the stationary distribution above).
+
+(3) Teleporting with probability 0.15: new transition matrix \({P}^{\prime }\)
+
+Let \(\alpha  = {0.15}\) and \(n = 6\) . Teleporting means: with prob. \(\alpha\) jump uniformly to any page. So
+
+\[
+{P}^{\prime } = \left( {1 - \alpha }\right) P + \alpha  \cdot  \frac{1}{n}{\mathbf{{11}}}^{T} = {0.85P} + {0.15} \cdot  \frac{1}{6}{\mathbf{{11}}}^{T}.
+\]
+
+Equivalently, each entry satisfies
+
+\[
+{P}_{ij}^{\prime } = {0.85}{P}_{ij} + {0.025}.
+\]
+
+\section*{(4) Modified PageRank vector (with teleporting)}
+
+The modified PageRank \({\pi }^{\prime }\) satisfies \({\pi }^{\prime } = {\pi }^{\prime }{P}^{\prime }\) and \(\mathop{\sum }\limits_{i}{\pi }_{i}^{\prime } = 1\) . Numerically,
+
+\({\pi }^{\prime } \approx  \left( {{0.2521271},{0.1393062},{0.1513065},{0.1189078},{0.1870459},{0.1513065}}\right) .\)
+
+\section*{Question 2}
+
+(1) Power function \(f\left( x\right)  = {x}^{\alpha }\) on \({\mathbb{R}}_{+ + },\alpha  \in  \left\lbrack  {0,1}\right\rbrack\)
+
+For \(x > 0\) and \(0 < \alpha  < 1\) ,
+
+\[
+{f}^{\prime }\left( x\right)  = \alpha {x}^{\alpha  - 1},\;{f}^{\prime \prime }\left( x\right)  = \alpha \left( {\alpha  - 1}\right) {x}^{\alpha  - 2} < 0,
+\]
+
+so \(f\) is concave on \({\mathbb{R}}_{+ + }\) . When \(\alpha  = 0,f\left( x\right)  \equiv  1\) is both convex and concave. When \(\alpha  = 1\) , \(f\left( x\right)  = x\) is both convex and concave (affine).
+
+(2) Negative entropy \(g\left( x\right)  = x\log x\) on \({\mathbb{R}}_{+ + }\)
+
+\[
+{g}^{\prime }\left( x\right)  = \log x + 1,\;{g}^{\prime \prime }\left( x\right)  = \frac{1}{x} > 0,
+\]
+
+so \(g\) is convex on \({\mathbb{R}}_{+ + }\) .
+
+Question 3
+
+(a) Sublevel sets of a convex function are convex
+
+Let \(f : {\mathbb{R}}^{n} \rightarrow  \mathbb{R}\) be convex and fix \(\gamma  \in  \mathbb{R}\) . Define the sublevel set
+
+\[
+C = \{ x : f\left( x\right)  \leq  \gamma \} .
+\]
+
+Take any \(x,y \in  C\) and \(\theta  \in  \left\lbrack  {0,1}\right\rbrack\) . By convexity,
+
+\[
+f\left( {{\theta x} + \left( {1 - \theta }\right) y}\right)  \leq  {\theta f}\left( x\right)  + \left( {1 - \theta }\right) f\left( y\right)  \leq  {\theta \gamma } + \left( {1 - \theta }\right) \gamma  = \gamma .
+\]
+
+Thus \({\theta x} + \left( {1 - \theta }\right) y \in  C\) , hence \(C\) is convex.
+
+\section*{(b) If all sublevel sets are convex, is \(f\) necessarily convex?}
+
+Not necessarily. The condition "all sublevel sets are convex" means \(f\) is quasi-convex, which is weaker than convexity.
+
+Counterexample. Define \(f : {\mathbb{R}}^{n} \rightarrow  \mathbb{R}\) by
+
+\[
+f\left( x\right)  = \left\{  \begin{array}{ll} 0, & x = 0 \\  1, & x \neq  0 \end{array}\right.
+\]
+
+For any \(\gamma  \in  \mathbb{R}\) , the sublevel set \({C}_{\gamma } = \{ x : f\left( x\right)  \leq  \gamma \}\) is:
+
+\[
+{C}_{\gamma } = \left\{  \begin{array}{ll} \varnothing , & \gamma  < 0, \\  \{ 0\} , & 0 \leq  \gamma  < 1, \\  {\mathbb{R}}^{n}, & \gamma  \geq  1, \end{array}\right.
+\]
+
+which is always convex. However \(f\) is not convex: take \(x = 0,y \neq  0\) , and \(\theta  \in  \left( {0,1}\right)\) . Then \({\theta x} + \left( {1 - \theta }\right) y \neq  0\) , so
+
+\[
+f\left( {{\theta x} + \left( {1 - \theta }\right) y}\right)  = 1\text{ but }{\theta f}\left( x\right)  + \left( {1 - \theta }\right) f\left( y\right)  = \theta  \cdot  0 + \left( {1 - \theta }\right)  \cdot  1 = 1 - \theta  < 1,
+\]
+
+violating convexity.
+
+\section*{Question 4}
+
+We solve the least squares problem
+
+\[
+\mathop{\min }\limits_{{x \in  {\mathbb{R}}^{2}}}\parallel {Ax} - b{\parallel }_{2}^{2},\;A = \left( \begin{array}{ll} 0 & 4 \\  1 & 1 \\  2 & 0 \end{array}\right) ,\;b = \left( \begin{matrix} 5 \\  1 \\   - 2 \end{matrix}\right) .
+\]
+
+Let \(x = {\left( {x}_{1},{x}_{2}\right) }^{T}\) . The residual is
+
+\[
+{Ax} - b = \left( \begin{matrix} 4{x}_{2} - 5 \\  {x}_{1} + {x}_{2} - 1 \\  2{x}_{1} + 2 \end{matrix}\right)
+\]
+
+so the objective is
+
+\[
+{\left( 4{x}_{2} - 5\right) }^{2} + {\left( {x}_{1} + {x}_{2} - 1\right) }^{2} + {\left( 2{x}_{1} + 2\right) }^{2}.
+\]
+
+Using normal equations \({A}^{T}{Ax} = {A}^{T}b\) :
+
+\[
+{A}^{T}A = \left( \begin{matrix} 5 & 1 \\  1 & {17} \end{matrix}\right) ,\;{A}^{T}b = \left( \begin{matrix}  - 3 \\  {21} \end{matrix}\right) .
+\]
+
+Solve
+
+\[
+\left( \begin{matrix} 5 & 1 \\  1 & {17} \end{matrix}\right) \left( \begin{array}{l} {x}_{1} \\  {x}_{2} \end{array}\right)  = \left( \begin{matrix}  - 3 \\  {21} \end{matrix}\right)  \Rightarrow  {x}_{1} =  - \frac{6}{7},\;{x}_{2} = \frac{9}{7}.
+\]
+
+Thus the least squares solution is
+
+\[
+{x}^{ \star  } = \left( \begin{matrix}  - \frac{6}{7} \\  \frac{9}{7} \end{matrix}\right)
+\]
+
+Question 5
+
+State space \(\{ 0,1,2\}\) with transition matrix
+
+\[
+P = \left( \begin{matrix} \frac{1}{2} & \frac{1}{4} & \frac{1}{4} \\  0 & \frac{2}{5} & \frac{3}{5} \\  \frac{2}{5} & 0 & \frac{3}{5} \end{matrix}\right)
+\]
+
+Given \(\mathbb{P}\left( {{X}_{0} = 0}\right)  = \frac{1}{2}\) and \(\mathbb{P}\left( {{X}_{0} = 1}\right)  = \frac{1}{3}\) , we have
+
+\[
+\mathbb{P}\left( {{X}_{0} = 2}\right)  = 1 - \frac{1}{2} - \frac{1}{3} = \frac{1}{6},\;{\pi }_{0} = \left( {\frac{1}{2},\frac{1}{3},\frac{1}{6}}\right) .
+\]
+
+Compute \({P}^{2}\) :
+
+\[
+{P}^{2} = \left( \begin{matrix} \frac{7}{20} & \frac{9}{40} & \frac{17}{40} \\  \frac{6}{25} & \frac{4}{25} & \frac{3}{5} \\  \frac{11}{25} & \frac{1}{10} & \frac{23}{50} \end{matrix}\right)
+\]
+
+Then
+
+\[
+{\pi }_{2} = {\pi }_{0}{P}^{2} = \left( {\frac{197}{600},\frac{73}{400},\frac{587}{1200}}\right) .
+\]
+
+Finally,
+
+\[
+\mathbb{E}\left\lbrack  {X}_{2}\right\rbrack   = 0 \cdot  {\pi }_{2,0} + 1 \cdot  {\pi }_{2,1} + 2 \cdot  {\pi }_{2,2} = \frac{73}{400} + 2 \cdot  \frac{587}{1200} = \frac{1393}{1200} \approx  {1.1608333}.
+\]
+
+\end{document}

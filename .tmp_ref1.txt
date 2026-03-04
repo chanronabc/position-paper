@@ -1,0 +1,774 @@
+DeformStream: Deformation-based Adaptive Volumetric Video Streaming
+Boyan Li
+
+Yongting Chen
+
+Dayou Zhang
+
+Fangxin Wang
+
+The Chinese University of Hong Kong, Shenzhen
+
+A BSTRACT
+Volumetric video streaming offers immersive 3D experiences but
+faces significant challenges due to high bandwidth requirements
+and latency issues in transmitting detailed content in real time.
+Traditional methods like point cloud streaming compromise visual
+quality when zoomed in, and neural rendering techniques are too
+computationally intensive for real-time use. Though mesh-based
+streaming stands out by preserving surface detail and connectivity,
+offering a more refined representation for 3D content, traditional
+mesh streaming methods typically transmit data on a per-frame basis, failing to take full advantage of temporal redundancies across
+frames. This results in inefficient bandwidth usage and poor adaptability to fluctuating network conditions. We introduce DeformStream, a novel framework that enhances volumetric video streaming performance by leveraging the inherent deformability of meshbased representations. DeformStream uses embedded deformation
+to reconstruct subsequent frames from inter-frame motion, significantly reducing bandwidth usage while ensuring visual coherence
+between frames. To address frame reconstruction overhead and network adaptability, we formulate a new QoE model that accounts
+for client-side deformation latency and design a dynamic programming algorithm to optimize the trade-off between visual quality and
+bandwidth consumption under varying network conditions. Our
+evaluation demonstrates that DeformStream outperforms existing
+mesh-based streaming systems in both bandwidth efficiency and
+visual quality, offering a robust solution for real-time volumetric
+video applications.
+Index Terms: Computing methodologies–Computer graphicsGraphics systems and interfaces–Mixed / augmented reality; Information systems–Information systems applications—Multimedia
+information systems–Multimedia content creation
+1
+
+I NTRODUCTION
+
+Recent advancements in immersive media technologies have significantly expanded the possibilities for volumetric video streaming, which allows viewers to experience three-dimensional scenes
+from virtually any angle or position. This technology has found
+applications in a wide range of fields, including live performance
+streaming, online education, and virtual reality (VR), offering users
+an unprecedented level of interaction and realism. However, the
+transmission of volumetric video data over the Internet presents
+substantial challenges. Chief among these is the enormous bandwidth required to deliver such rich, detailed content in real-time,
+which has traditionally limited the practicality and scalability of
+volumetric video streaming in dynamic, real-world environments.
+Conventional approaches to volumetric video streaming have
+primarily relied on point cloud-based techniques [12, 13, 23, 24,
+26, 42]. While point clouds offer a relatively lightweight format
+that facilitates real-time processing and low rendering costs, they
+require larger amount of points being transmitted for visual coherence [39], particularly when zoomed in, due to the lack of surface
+
+detail and connectivity between points. This results in a significant
+trade-off between data efficiency and visual quality, making point
+cloud-based systems less effective in applications that demand high
+fidelity and seamless user experiences. The latest neural-networkbased approaches, NeRF [30] and 3D Gaussian [16] splatting generate 2D views by learning the implicit neural representation of 3D
+scenes, but they require extensive training time for scene reconstruction and rendering [37], making them unrealistic for display
+on a real-time end-to-end live streaming basis.
+Mesh-based streaming methods that represent surfaces through
+a network of vertices and faces can provide superior visual quality by maintaining surface detail and connectivity. Meshes offer a
+structured data format that not only supports detailed surface representation but also facilitates complex deformability, making them
+highly adaptable for streaming dynamic scenes. However, current
+mesh-based 3D sequence compression works originate from the
+computer vision research community, focusing on the reconstruction quality [29], while existing mesh-based streaming adaptation
+techniques consider either intra-frame compression [7] or hardware
+workload [3]. They have several shortcomings: Firstly, they often process and transmit mesh data on a per-frame basis, failing to
+exploit temporal redundancies between frames, leading to unnecessary bandwidth consumption. Secondly, they failed to consider
+the mesh’s inter-frame deformability to empower visual coherence.
+Thirdly, existing approaches lack robust network adaptability and
+may suffer from playback latency issues, compromising the user
+experience in fluctuating network conditions.
+In this paper, we introduce DeformStream, a novel framework
+designed to enhance the efficiency and quality of volumetric video
+streaming by leveraging the inherent visual consistency advantage
+of the deformability in mesh-based data representations. As shown
+in Figure 1, DeformStream utilizes embedded deformation to reconstruct the next frame by such inter-frame motion, significantly
+improving the streaming of dynamic scenes by ensuring motion coherence between frames.
+
+Figure 1: Traditional v.s. proposed streaming pipeline.
+
+To make our proposed framework practical, we address two key
+challenges in the streaming pipeline: frame reconstruction overhead and frame transmission adaptation. To meditate on the latency
+overhead introduced by reconstruction, we formulate a comprehensive QoE model that includes the buffer refilling time introduced
+by client-side deformation and formulate a frame adaptation prob-
+
+3D Representation
+
+Processing/Training Cost
+
+Rendering Cost
+
+Transmission Size
+
+Deformability/Editing
+
+Visual Quality
+
+Point Cloud
+Mesh
+NeRF
+3D Gaussian Splatting
+
+Real-Time [18, 19]
+Real-Time [15]
+Slow [30, 37]
+Slow [16]
+
+Low
+Low
+High
+Medium
+
+Medium
+Medium
+High
+High
+
+Medium
+High
+Low
+Low
+
+Medium
+High
+High
+High
+
+Table 1: Comparison of 3D Representations in Streaming Scenarios
+
+lem to optimize the QoE. For frame adaptation, we formulate the
+problem as an optimization problem, where we design a dynamic
+programming-based algorithm to optimize the trade-off between
+visual quality and bandwidth usage under varying network conditions.
+The technical contributions of this work are threefold:
+• We propose a deformation-based approach to implement
+inter-frame compression in volumetric streaming systems. We
+propose a deformation-based adaptive streaming method that
+dynamically adjusts to network conditions by optimizing the
+balance between visual quality and bandwidth consumption.
+• We develop a dynamic programming algorithm to effectively
+solve the frame adaptation problem, ensuring smooth and uninterrupted playback even under challenging network environments.
+• Our evaluation demonstrates that DeformStream outperforms
+existing mesh-based streaming systems in both bandwidth efficiency and visual quality, offering a more robust solution for
+real-time volumetric video applications.
+2
+
+BACKGROUND AND M OTIVATION
+
+In this section, we first discuss the advantages of using mesh as
+the 3D representation in streaming and the deficiencies of current mesh-based streaming systems. We then discuss existing incremental video streaming approaches for time-varying 3D content and mesh-based volumetric video streaming systems. Finally,
+we summarize the limitations of existing works and motivate our
+deformation-based approach.
+2.1
+
+3D Representations for Streaming
+
+Recent research has explored various representations for volumetric
+video streaming, each with distinct data formats that cater to different needs. We compare these 3D representations in the context of
+streaming and playback.
+As depicted in Table 1, point clouds are composed of discrete
+points (x, y, z) and (r, g, b) which offer a lightweight format that enables real-time processing and low rendering costs, but they often
+result in poor visual quality when zooming in due to the lack of surface detail and connectivity between points. Meshes, which represent surfaces through a network of vertices, edges, and faces, provide a more structured data format that supports detailed surface
+representation and allows for high visual quality. This structure
+also facilitates complex deformability and editing, making meshes
+highly adaptable for dynamic scenes, allowing one to reconstruct
+new mesh from simple keypoint correspondences [36]. Neural Radiance Fields (NeRFs) utilize a neural network to encode volumetric data, achieving high visual quality but at the cost of slow
+processing and high rendering requirements, as they require intensive computation to generate views from different angles [30, 37].
+Similarly, 3D Gaussian representations, which model scenes using Gaussian distributions, offer smooth transitions and high visual
+fidelity but involve much slower training and moderate rendering
+costs [16, 37].
+
+Given the need for a balance between high visual quality, realtime processing, and efficient transmission, we focus on the mesh
+format in this work. Meshes offer a structured yet flexible data format that supports both high-quality rendering and efficient processing, which is ideal for real-time 3D video streaming applications.
+2.2 Incremental Video Streaming
+In 3D video streaming, the adjacent frame differences are typically
+minimal, and significant redundancy exists in the per-frame approach. There are recent advances in 3D incremental video streaming to leverage spatial similarity and minimize unnecessary transmission costs. We categorize them into two types:
+(1) Codec-level: A benchmark has compared several open-source
+compression schemes according to their compression rate and distortion, and turns out that Draco [10] and O3DGC [34] have the
+best-performing rate-distortion trade-off [8]. However, the impact of reconstruction time—an important factor in user experience—is still neglected. This limitation motivates the need for a
+deformation-based approach that efficiently balances compression
+with streaming adaptability, ensuring a seamless user experience.
+(2) Block-level content reusing: Due to the representation sparsity, point cloud-based volumetric video streaming systems Hermes [40] and CaV3 [25] make use of temporal similar cells to reduce re-transmission of those cells poses high-similarity. However,
+this approach cannot be applied to mesh data structure since the
+vertex connectivity cannot be broken apart into blocks.
+2.3 Mesh Video Streaming
+Previous works have explored how mesh sequences are reconstructed and transmitted from capture to streaming. Holoportation [31] and SLAMCast [35] captures the scene using multiple
+RGB-Depth cameras and streams the reconstructed objects within
+the local network. Live4D [43] and MeshReduce [15] are the first
+two real-time volumetric video capture and streaming systems that
+use mesh as their representation, both of them use a per-frame
+RGBD-to-mesh reconstruction pipeline approach that streams perframe compressed mesh sequence to the client.
+Previous research on mesh-based network adaptation has focused on finding efficient coding solutions to balance bandwidth requirements and low-latency streaming. For instance, one approach
+involved designing a network monitor-compression parameter tuning adaptation service to reduce data requirements [7]. This method
+monitored network metrics such as packet loss, bit and frame rates
+in both sender and receiver, as well as user-perceived Quality of Experience (QoE) (Athanasoulis). Another approach used a cognitive
+network optimizer based on reinforcement learning to adjust mesh
+compression levels based on QoE. Additionally, a serverless framework was designed with a network optimization strategy to balance trade-offs between user-side QoE and content-provider-side
+transcode cost [17].
+However, the deformation ability that mesh offers has been
+under-explored in these works, which provides both higher smoothness [36] and preserves inter-frame correlation to reduce frame difference transmission data. As demonstrated in Figure 2, the core
+idea behind the deformation models [22, 33] is to use fewer key
+points to control the displacement of more points, with each key
+point having different influential weights to the original points [36].
+
+adaptation module to identify the elements in the process that could
+impact the delivery of mesh frames to the end user. The network
+adaptation problem tries to answer: what are the coding parameters for both texture and geometry to produce optimal quality for
+a given bitrate? We make decisions in a chunk-level approach and
+decide whether to use I-frame and which level of bitrate to use for Pframes at a given network available bandwidth and QoE. We present
+detailed formulation in §3.3 and §4.
+3.2
+
+Figure 2: Embedded Deformation Graph
+
+To conclude, though deformation-aware mesh streaming provides quality first and bandwidth-efficient opportunities, enabling
+deformation-based streaming and real-time playback needs joint
+considerations of the network condition and the user-perceived
+QoE.
+3 D ESIGN AND A NALYSIS
+3.1 Workflow Overview
+The DeformStream workflow focuses on adaptive streaming mechanisms to optimize transmission over varying network conditions.
+We illustrate the workflow in Figure 3, where it is divided into three
+main components: Encoder, Network Adaptation, and Decoder.
+Overall, our workflow takes a sequence of textured mesh as input,
+and streams the geometry and the texture individually. The geometry is streamed through the deformation-based approach while the
+texture of each frame is encoded with traditional 2D video codecs
+such as H.264 or VP9.
+Deformation-aware Encoding and Decoding: We stream the
+whole mesh sequence in a chunk-based approach, and we use the
+concept of Group of Frames (GoF) in 2D videos to demonstrate
+our workflow since we split the transmission data on a per GoF
+basis: (1) Each I-frame contains the ground truth mesh geometry data of the first mesh M1 and the anchor node graph G, (2)
+and the consecutive P-frames only contains the deformation matrix {D2 , D3 , · · · , Dn } of each node. The deformation information
+is constructed by a correspondence extractor [41] which consists of
+the rotation matrix R = {Ri ∈ R3 } ∈ RN×3 and the translation matrix T = {Ti ∈ T3 } ∈ TN×3 for each anchor node j ∈ [1, N]. Once
+the client has received an I-frame or a P-frame within a GoF, the
+new frame Mt at time t is reconstructed through a deformation operator Mt′ = De f orm(Mt−1 , R, T, n). We present more detail in preliminaries §3.2, including how to obtain the deformation R and T
+given Mt and Mt−1 .
+Playback Buffer: To further adapt the transmission bandwidth
+under a limited network environment, we set different levels of
+node graph density Bt,b as a variable to control, where b ∈
+{L1, L2, L3, · · · } is the selected bitrate for the frame at time t. We
+observe that reconstructing a new frame using different levels of
+nodes would diverse in the decoding time which slows down the
+re-buffering time at the client side and it is unknown how the relationship is, we further run deformation tests for nodes(b) from 120
+to 4600 to profile the decoding time. As shown in Figure 4, the decoding time increases nearly linearly. Another observation is that
+the geometry error does not continuously lower as the number of
+nodes grows. We use these two observations to fit the rebuffering
+time and set the bitrate boundary in the QoE model (§??).
+QoE-aware Network Adaptation: We use a QoE-aware network
+
+Embedded Deformation
+
+In this section, we introduce our encoding and decoding workflow.
+The core of embedded deformation lies in its ability to deform space
+naturally and intuitively by manipulating objects embedded within
+that space while preserving their local features. This is achieved
+by constructing a deformation graph G, where each anchor node in
+the graph is associated with an affine transformation that controls
+the deformation of nearby space. The transformations are smoothly
+blended across the nodes to ensure a globally consistent deformation. To obtain a node graph, nodes are typically sampled from the
+mesh, with each node connected to others within its influence via
+undirected edges, forming a network that reflects the spatial relationships between different transformations.
+3.2.1
+
+Encoding
+
+In each GoF, the I-frame is directly processed and transmitted. Encoding P-frames consists of three steps: node graph extraction, deformation calculation, and deformation graph generation.
+Embedded node graph extraction: a sparse set of control
+nodes is selected from the source shape to represent local deformations while reducing the degrees of freedom. Control nodes are
+sampled using PCA-based sorting. PCA is applied to the vertex
+set to determine the major axis along which points are projected
+and sorted to ensure representative coverage of the source shape.
+For each vertex vi , a set of neighboring control nodes is determined
+based on a fixed influence radius R, forming the set of influencing
+nodes
+I(vi ) = {p j ∈ V G|D(vi , p j ) < R}
+where D(vi , p j ) represents the geometric distance between vertex vi
+and control node p j . Furthermore, edges between control nodes are
+introduced if they share influence over a common vertex. Specifically, if two nodes both influence vertex vi , an edge is added between them, forming the edge set
+EG = {(p j , pk )|p j , pk ∈ I(vi )}
+By combining vertex graph I(vi ) and edge graph EG, we get the
+sparse node graph that provides the structural foundation for deformation.
+Node graph deformation calculation: Each control node is associated with an affine transformation consisting of rotation, scaling, and translation. The goal of deformation calculation is to optimize the affine transformations such that the overall deformation
+aligns the source shape to the target while maintaining smoothness and regularity in the deformations. The total deformation energy consists of three terms: (1) The alignment term ensures that
+the source shape deforms in a way that minimizes the distance between the deformed source vertices and the target vertices. (2) The
+rotation term encourages the local affine transformations to be as
+close as possible to rigid transformations (i.e., pure rotations without scaling or shear), and (3) the regularization term ensures that
+neighboring control nodes deform similarly, promoting smooth deformations across the source shape. The full optimization problem
+is
+min E(X) = λAlign Ealign + λRot ERot + λReg EReg ∀pi ∈ V G
+Ri ,t p
+
+Decode Time (s)
+
+Figure 3: Workflow Overview
+
+1.0
+0.8
+0.6
+0.4
+0.2
+0.0
+
+Decode Time
+EPE
+
+MSE
+Hausdorff
+
+and a 3 × 1 translation vector t j , allowing localized manipulation
+of the surrounding space. The deformation of any vertex vi in the
+vicinity of node j is expressed as:
+ṽi = R j (vi − p j ) + p j + t j
+
+0
+
+1000 2000 3000 4000
+# Nodes
+
+Figure 4: Normalized Decoding Time and Quality Metrics at Different
+Bitrate
+
+where p j is the position of node j in space, ṽi is the deformation of
+vertex vi , t j is the translation vectors for nodes j, representing the
+translation part of the affine transformation for each node. R j is the
+affine transformation associated with node j. This matrix applies
+both rotation and scaling transformations to the points near node j.
+For deforming a geometric model, the final position of each vertex vi is computed as a weighted sum of the affine transformations
+applied by nearby nodes. The deformed position ṽi is given by:
+m
+
+ṽi = ∑ w j (vi )[R j (vi − p j ) + p j + t j ]
+The optimization process adjusts the affine matrices Ri and translation vectors ti for each control node pi in such a way that the deformed source shape closely matches the target shape while maintaining smooth and physically plausible deformations. Each term
+plays a critical role in ensuring the final deformation is accurate,
+smooth, and retains the local structural integrity of the shape.
+After computing the optimal affine transformations R j and translations t j for each control node through the optimization process,
+the final deformation graph is generated. The deformation graph
+describes the non-rigid deformation of the entire source shape. The
+deformation of each vertex is influenced by the affine transformations of its neighboring control nodes, ensuring that the overall
+shape is smoothly deformed towards the target.
+3.2.2
+
+Decoding
+
+For frames in a GoF, we directly render the received I-frame. For
+P-frames, we use the node graph and the deformation graph to decode the P-frame. The decoding process is to reconstruct all of
+the vertices in P frames by deformation of each node in the node
+graph. The decoding process involves reconstructing all vertices
+across the P frames by applying the deformation of each node in
+the node graph. This process relies on a combination of nodes and
+affine transformations to apply localized deformations to specific
+regions of a shape. Each node j extracted by the above Encoding
+process is associated with a 3 × 3 affine transformation matrix R j
+
+j=1
+
+where w j is the weight that defines the influence of node j on vertex
+vi , in our work, to simplify calculation, all w j is set to 1.
+In addition to transforming the vertices, the deformation graph also
+handles the transformation of normals to maintain the correct orientation of surface features. The deformed normal ñi at a vertex vi
+is computed by applying the inverse transpose of the affine transformations associated with the neighboring nodes. The formula for
+transforming the normal is:
+m
+
+ñi = ∑ w j (vi )R−T
+j ni
+j=1
+
+where ni is the original normal vector at vertex vi , w j is the weight
+of node j, and to simplify calculation, we set all w j as 1 .
+By applying the deformation outlined above, the mesh in P-frames
+is reconstructed by Client.
+3.3 Frame Dependency
+To effectively describe the dependency relationships between video
+frames, we propose a binary segment tree model that hierarchically
+structures these dependencies. Let the video frame set be defined
+as F = { f1 , f2 , ..., fn }, where the dependency relationship D( fi , f j )
+denotes the degree to which frame f j depends on frame fi , along
+
+with the error that arises due to this dependency. We use the binary
+segment tree to model this hierarchical structure of dependencies,
+where each node in the tree not only represents the dependency
+between frames but also quantifies the trade-off between bandwidth
+and error.
+In this tree, the root node represents the entire video frame set
+FF, where all frames are assumed to depend on the first frame fi , a
+common assumption in many video encoding standards when handling keyframes. Below the root node, each leaf node represents
+a single frame fi , indicating that there is no dependency between
+frames, implying that each frame is independently encoded. Interval nodes { fi , f j } represent a dependency relationship over the
+interval from frame fi to frame f j , covering all dependencies from
+D( fi−1 , fi ) to D( f j−1 , f j ) . This structure enables the tree to capture
+both global and local dependencies among frames.
+One of the key advantages of this model is its ability to flexibly adjust the depth of dependencies between frames, allowing it
+to adapt to varying network bandwidth conditions. Deep dependencies, represented by the deeper nodes in the tree, indicate strong
+dependencies between frames, which significantly reduces the error
+between frames. However, deep dependencies also require higher
+bandwidth to transmit the necessary information. Therefore, deep
+dependencies are better suited to high-bandwidth environments,
+where they can maintain high video quality. In contrast, shallow
+dependencies, represented by the shallower nodes, denote weaker
+dependencies, which result in higher error but also lower bandwidth
+requirements. This makes shallow dependencies more appropriate
+for bandwidth-constrained scenarios, such as mobile networks or
+unstable network environments.
+This binary segment tree model allows for dynamic adjustment
+of frame dependencies during video transmission, optimizing the
+efficiency of adaptive bitrate (ABR) streaming. Specifically, when
+bandwidth is sufficient, the system can leverage deeper dependency
+nodes to ensure high video quality. Conversely, when bandwidth is
+limited, the system can prioritize shallow dependencies to reduce
+transmission overhead, ensuring smooth and stable playback.
+4
+
+D EFORMATION - AWARE A DAPTIVE N ETWORK O PTIMIZA TION
+
+5
+
+E VALUATION
+
+5.1
+
+Experiment Implementation and Setup
+
+We adopt a modified version of AMM-NRR [41] for node graph
+correspondence extraction and implement the adaptation algorithm
+in Python and C++. We use a server with an Intel Xeon CPU
+@2.3GHz and 64GiB memory, and a client with an Intel Core CPU
+@3.9GHz and 16GiB memory. All experiments in our approach
+are running single-threaded and reach a 30FPS real-time playback
+performance. The transmitted original mesh is compressed with
+Draco [10] for comparison with other approaches.
+5.2
+
+Dataset and Metrics
+
+We use Peoplesnapshot [1] as our single-person dataset. The Peoplesnapshot dataset is a high-precision 3D human reconstruction
+dataset, widely used in fields such as human modeling, pose estimation, motion capture, and virtual reality. It provides highly detailed
+geometric data and high-quality texture information, ensuring that
+the 3D models are both geometrically and visually realistic.
+Hausdoff Error: We use Hausdorff Error to evaluate the accuracy of a reconstructed or approximated mesh compared to a reference mesh. It measures the maximum distance between two sets of
+points, typically representing the vertices of the meshes in question.
+Specifically, it quantifies the largest distance from any point on one
+mesh to the closest point on the other mesh, providing a worst-case
+scenario metric for the mesh approximation error. The formula to
+
+calculate error between two meshes M1 and M2 is defined as:
+
+
+H(M1 , M2 ) = max max min ∥x − y∥, max min ∥y − x∥
+x∈M1 y∈M2
+
+y∈M2 x∈M1
+
+where ∥x − y∥ represents the Euclidean distance between points x
+and y.
+5.3 Baseline algorithms
+Draco: An open-source library developed by Google for efficiently
+compressing and decompressing 3D geometric data, particularly for
+3D meshes and point clouds. It significantly reduces file sizes while
+preserving data quality, making it ideal for applications like WebGL, virtual reality, and augmented reality that require fast loading times. By employing geometry and attribute compression techniques, Draco optimizes 3D data storage and transmission, making
+it highly useful in scenarios with limited bandwidth or storage capacity.
+Point-Cloud based Method: We also construct a live 3D reconstruction system by point cloud. It is modified from LiveScan3D [18], but we focus more on the compression and video
+streaming aspects and ultimately use Draco for encoding and compressing the point cloud.
+5.4 Qualitative Experiment
+In this section, we provide a visual impressions of compression
+quality by our compression method in each Frame.
+In Figure 5, our method demonstrates strong performancein
+compression tasks, consistently achieving lower geometry errors
+than Draco across most instances. This indicates that our approach
+is not only efficient in compressing mesh data but also effective in
+preserving the accuracy of the reconstructed models. In contrast,
+Draco, while widely used, tends to exhibit visible distortions, particularly in areas that require higher fidelity such as the head and
+joints. These distortions are especially pronounced during dynamic
+movements, where the accuracy of the mesh is critical for capturing
+the finer details of the animation. The results highlight that incorporating both node-based compression and transformation techniques
+in our method leads to a more precise mesh reconstruction compared to Draco, which relies primarily on geometric compression.
+This advantage is particularly evident in scenarios involving complex articulations, where maintaining the structural integrity of the
+mesh is paramount.
+5.5 Quantitative Experiment
+In this section, we evaluate the quantifying data by three compression methods.
+We first test our compression algorithm, Draco, and pointcloud-based method at chunk level with 30 FPS, and plotted RateDistortion (R-D) curves to assess the performance across various
+bitrates in Figure ??. The R-D curve illustrates the relationship between the compression rate and the Hausdorff Distance.
+R-D curves indicate that while all three algorithms experience
+increased distortion as compression rates rise, our algorithm control
+distortion more effectively, particularly at higher compression rates,
+where the asymptote of our R-D curve is lower. This suggests that
+our method can maintain lower distortion when achieving higher
+compression.
+To further quantify the efficiency of these algorithms, we calculated the Bjøntegaard Delta Rate (BD-Rate), which measures the bitrate savings of an algorithm compared to another at the same level
+of distortion. The BD-Rate analysis shows that our method achieves
+a 5.59% bitrate savings compared to Draco and a 47.35% savings
+over the point-cloud-based approach. This means that our algorithm significantly reduces the required bitrate at equivalent distortion levels, especially when compared to the point cloud method,
+where the savings are particularly pronounced.
+
+Figure 5: Visualization of Per-Vertex Distances between Ours, Draco and Groud Truth
+
+We then analyze the Latency versus different sizes with our compression algorithm, Draco, and point-cloud-based method. From
+?? shows that while our algorithm takes slightly longer, it remains
+under 600ms, which is close to real-time processing requirements.
+This indicates that our method provides comparable performance to
+Draco while delivering better compression results, almost achieving
+real-time performance. Additionally, compared to the point-cloudbased approach, our latency is slightly higher, but our algorithm
+demonstrates a clear advantage in terms of overall compression efficiency and quality.
+5.6
+
+Simulation Experiment
+
+We also conducted evaluations under a simulated environment to
+assess the performance of the compression methods in fluctuating
+network conditions. The bandwidth dataset for this simulation is
+based on a 4G/LTE network model [38]. Figures 6 and 7 illustrate the performance of three compression methods—ours, Draco,
+and a Point-cloud-based approach—under variable bandwidth conditions. Reconstruction accuracy is evaluated using the Hausdorff
+distance. The objective of this experiment is to analyze how bandwidth fluctuations affect the performance of each method while preserving geometric fidelity.
+In Figure 6, we examine the Hausdorff distance over time for the
+three methods. The top subplot visualizes the bandwidth variations,
+ranging from 40 Mbps to 80 Mbps, which explain the observed performance fluctuations. In the bottom subplot, both our compression
+method and Draco demonstrate the ability to maintain relatively low
+and stable Hausdorff distances despite network fluctuations. In contrast, the Point-cloud-based method is more affected by bandwidth
+variability. The Hausdorff distances for both our method and Draco
+remain below 0.07, indicating that these methods are robust enough
+to deliver accurate volumetric video based on mesh data, even when
+bandwidth is inconsistent. However, the Point-cloud-based method
+is significantly more sensitive to network fluctuations, struggling
+to maintain accuracy during periods of lower bandwidth, reflecting
+
+its dependence on higher network resources for consistent performance.
+Additionally, we compared the statistical distribution of Hausdorff distances for each method under different network conditions,
+as shown in Figure 7. Our method exhibits the most concentrated
+distribution, with a median close to 0.03, indicating that it consistently achieves low Hausdorff distances across varying time intervals. In contrast, Draco shows a wider distribution and a slightly
+higher median, though its performance remains comparable to ours.
+The Point-cloud-based method, however, exhibits a much broader
+distribution and a higher median, highlighting its instability and
+greater sensitivity to network fluctuations. This demonstrates that
+our method is more stable and reliable in maintaining geometric
+accuracy, especially under challenging network conditions.
+5.7
+
+Ablation Study
+
+Figure 8 presents a performance comparison of our method under
+two distinct scenarios: one in which all weights w are uniformly set
+to 1, and another where the actual, computed weights are preserved.
+Both evaluations were conducted under consistent conditions, with
+a fixed bandwidth of 100 Mbps and a chunk size of 30. The focus of
+the comparison lies on two critical metrics: latency, represented by
+the total processing time, and geometric accuracy, measured using
+the Hausdorff distance.
+In terms of latency, the approach where all weights w are set to
+1 demonstrates a substantial performance improvement, achieving
+a total processing time of just 0.13 seconds, nearly reaching realtime performance. In contrast, using the actual weights results in a
+significantly longer processing time of 2.1 seconds. This substantial reduction in latency when simplifying the weights underscores
+the potential of the uniform-weight approach for applications where
+speed is of paramount importance.
+Despite this improvement in speed, the trade-off in geometric
+accuracy is minimal. While the method using uniform weights does
+result in a slightly higher Hausdorff distance, indicating a marginal
+
+Figure 6: Bandwidth Trace and Simulation Ex- Figure 7: Simulation Experiment Result Error
+periment Result
+Distribution
+
+increase in geometric error, the difference is not significant enough
+to affect the overall visual quality in most practical scenarios. The
+model retains a high level of fidelity, particularly in the context of
+video playback or real-time rendering.
+The results indicate that setting all w to 1 offers a viable balance
+between computational efficiency and accuracy, making it an ideal
+choice for scenarios that prioritize speed while still maintaining a
+satisfactory level of visual quality.
+6
+
+R ELATED W ORKS
+
+Volumetric Video Streaming Systems: Recent research has explored various methods for point-cloud-based volumetric video
+streaming. ViVo [12] employs a FoV-based approach to minimize
+the number of points transmitted to viewers but does not account
+for real-time capture scenarios. YuZu [42] uses a neural network
+to compress point clouds for streaming, however, it necessitates
+pre-training a model for each video, requiring hours of training.
+CaV3 [25] leverages buffering and field-of-view (FoV) prediction
+to optimize the streaming process. Holoportation [31] utilizes a
+lightweight compression to compress texture and geometry data to
+enable real-time scene capture, though it demands 1-2 Gbps bandwidth per scene. FarfetchFusion [23] uses a temporality similaritybased method to stream the 3D face, but due to the limitation of
+their facial landmark detection mechanism, it is naturally only applicable to the scenario of face-to-face telepresence. While these
+works have advanced volumetric video streaming, challenges remain in mesh-representation-based streaming systems.
+Time-Varing Mesh Compression: Existing time-varying mesh
+compression codecs can be categorized based on their approach
+to handling fixed or varying connectivity, such as prediction-based
+methods [11], PCA [20, 21], segmentation [27, 28], and wavelet
+transforms [5, 32]. While these techniques are effective in minimizing per-frame data, they do not address the specific challenges
+associated with streaming dynamic meshes in a network-adaptive
+manner. In streaming scenarios, it’s crucial to consider network
+conditions and playback buffer metrics (e.g. encoding and decoding time), which these methods often overlook.
+Deformation Models and Registration: Non-rigid registration
+through methods like ICP [2, 4], has been a foundation for deformation models, focusing on local proximity and general deformations. RPM [9] improves on ICP by avoiding local minima, similar
+to our optimization of visual quality and bandwidth through our
+QoE model. Their focus is to registrate one surface to another. Our
+work extends deformation models, such as those assuming isometry [6] or using Gaussian mixtures [14], by leveraging embedded
+deformation to control frame-to-frame coherence with fewer nodes,
+balancing computational efficiency and bandwidth usage. Unlike
+
+Figure 8: Ablation Study
+
+cage-based approaches [11], which struggle with subtle changes,
+we dynamically adjust mesh nodes to enhance quality. We also
+build on deformation graph methods [36], where affine transformations ensure smooth deformations, and optimized for real-time
+mesh streaming under fluctuating network conditions.
+7
+
+C ONCLUSION
+
+In conclusion, DeformStream presents a transformative approach
+to volumetric video streaming by leveraging mesh-based data deformability to enhance both bandwidth efficiency and visual quality. By embedding deformation within the streaming pipeline, the
+framework addresses critical challenges in real-time transmission,
+such as excessive bandwidth consumption and latency, which are
+prevalent in traditional streaming methods. The innovative QoE
+model and dynamic programming algorithm introduced by DeformStream ensure adaptability to varying network conditions, offering
+a robust solution that outperforms existing systems.
+R EFERENCES
+[1] T. Alldieck, M. Magnor, W. Xu, C. Theobalt, and G. Pons-Moll. Video
+based reconstruction of 3d people models. In IEEE/CVF Conference
+on Computer Vision and Pattern Recognition (CVPR), pp. 8387–8397,
+Jun 2018. CVPR Spotlight Paper. doi: 10.1109/CVPR.2018.0 5
+[2] B. Amberg, S. Romdhani, and T. Vetter. Optimal Step Nonrigid ICP
+Algorithms for Surface Registration. In 2007 IEEE Conference on
+Computer Vision and Pattern Recognition, pp. 1–8, June 2007. ISSN:
+1063-6919. doi: 10.1109/CVPR.2007.383165 7
+[3] P. Athanasoulis, E. Christakis, K. Konstantoudakis, P. Drakoulis,
+S. Rizou, A. Weit, A. Doumanoglou, N. Zioulis, and D. Zarpalas. Optimizing QoE and Cost in a 3D Immersive Media Platform: A Reinforcement Learning Approach. 1
+[4] P. Besl and N. D. McKay. A method for registration of 3-D shapes.
+IEEE Transactions on Pattern Analysis and Machine Intelligence,
+14(2):239–256, Feb. 1992. Conference Name: IEEE Transactions on
+Pattern Analysis and Machine Intelligence. doi: 10.1109/34.121791
+7
+[5] Y. Boulfani-Cuisinaud and M. Antonini. Motion-Based Geometry
+Compensation for DWT Compression of 3D mesh Sequences. In 2007
+IEEE International Conference on Image Processing, vol. 1, pp. I –
+217–I – 220, Sept. 2007. ISSN: 2381-8549. doi: 10.1109/ICIP.2007.
+4378930 7
+[6] K. Chen, F. Yin, B. Du, B. Wu, and T. Q. Nguyen. Efficient Registration for Human Surfaces via Isometric Regularization on Embedded Deformation. IEEE Transactions on Visualization and Computer
+Graphics, 29(12):5020–5032, Dec. 2023. Conference Name: IEEE
+Transactions on Visualization and Computer Graphics. doi: 10.1109/
+TVCG.2022.3197383 7
+[7] S. Crowle, A. Doumanoglou, B. Poussard, M. Boniface, D. Zarpalas,
+and P. Daras. Dynamic adaptive mesh streaming for real-time 3D
+
+teleimmersion. In Proceedings of the 20th International Conference
+on 3D Web Technology, Web3D ’15, pp. 269–277. Association for
+Computing Machinery, New York, NY, USA, June 2015. doi: 10.
+1145/2775292.2775296 1, 2
+[8] A. Doumanoglou, P. Drakoulis, N. Zioulis, D. Zarpalas, and P. Daras.
+Benchmarking Open-Source Static 3D Mesh Codecs for Immersive
+Media Interactive Live Streaming. IEEE Journal on Emerging and
+Selected Topics in Circuits and Systems, 9(1):190–203, Mar. 2019.
+Conference Name: IEEE Journal on Emerging and Selected Topics in
+Circuits and Systems. doi: 10.1109/JETCAS.2019.2898768 2
+[9] S. Gold, A. Rangarajan, C.-P. Lu, S. Pappu, and E. Mjolsness. New
+algorithms for 2D and 3D point matching: pose estimation and correspondence. Pattern Recognition, 31(8):1019–1031, Aug. 1998. doi:
+10.1016/S0031-3203(98)80010-1 7
+[10] Google.
+google/draco, Sept. 2024.
+original-date: 2016-1205T20:14:02Z. 2, 5
+[11] M. Hajizadeh and H. Ebrahimnezhad. NLME: a nonlinear motion
+estimation-based compression method for animated mesh sequence.
+The Visual Computer, 36(3):649–665, Mar. 2020. doi: 10.1007/
+s00371-019-01645-2 7
+[12] B. Han, Y. Liu, and F. Qian. ViVo: visibility-aware mobile volumetric video streaming. In Proceedings of the 26th Annual International
+Conference on Mobile Computing and Networking, pp. 1–13. ACM,
+London United Kingdom, Apr. 2020. doi: 10.1145/3372224.3380888
+1, 7
+[13] K. Hu, Y. Chen, K. Han, J. Liu, H. Yang, Y. Jin, B. Li, and F. Wang.
+LiveVV: Human-Centered Live Volumetric Video Streaming System,
+Oct. 2023. arXiv:2310.08205 [cs]. 1
+[14] B. Jian and B. C. Vemuri. Robust Point Set Registration Using Gaussian Mixture Models. IEEE Transactions on Pattern Analysis and Machine Intelligence, 33(8):1633–1645, Aug. 2011. Conference Name:
+IEEE Transactions on Pattern Analysis and Machine Intelligence. doi:
+10.1109/TPAMI.2010.223 7
+[15] T. Jin, M. Dasari, S. Seshan, C. Smith, K. Apicharttrisorn, and
+A. Rowe. MeshReduce: Scalable and Bandwidth Efficient 3D Scene
+Capture. 2024. 2
+[16] B. Kerbl, G. Kopanas, T. Leimkühler, and G. Drettakis. 3D Gaussian Splatting for Real-Time Radiance Field Rendering, Aug. 2023.
+arXiv:2308.04079 [cs]. 1, 2
+[17] K. Konstantoudakis, D. Breitgand, A. Doumanoglou, N. Zioulis,
+A. Weit, K. Christaki, P. Drakoulis, E. Christakis, D. Zarpalas, and
+P. Daras. Serverless streaming for emerging media: towards 5G
+network-driven cost optimization. Multimedia Tools and Applications,
+81(9):12211–12250, Apr. 2022. doi: 10.1007/s11042-020-10219-7 2
+[18] M. Kowalski, J. Naruniec, and M. Daniluk. Livescan3D: A Fast and
+Inexpensive 3D Data Acquisition System for Multiple Kinect v2 Sensors. In 2015 International Conference on 3D Vision, pp. 318–325.
+IEEE, Lyon, Oct. 2015. doi: 10.1109/3DV.2015.43 2, 5
+[19] M. Kowalski, J. Naruniec, and M. Daniluk. Livescan3d: A fast and
+inexpensive 3d data acquisition system for multiple kinect v2 sensors.
+pp. 318–325, 10 2015. doi: 10.1109/3DV.2015.43 2
+[20] A. S. Lalos, G. Arvanitis, A. Spathis-Papadiotis, and K. Moustakas.
+Feature Aware 3D Mesh Compression Using Robust Principal Component Analysis. In 2018 IEEE International Conference on Multimedia and Expo (ICME), pp. 1–6, July 2018. ISSN: 1945-788X. doi: 10
+.1109/ICME.2018.8486541 7
+[21] A. S. Lalos, A. A. Vasilakis, A. Dimas, and K. Moustakas. Adaptive compression of animated meshes by exploiting orthogonal iterations. The Visual Computer, 33(6):811–821, June 2017. doi: 10.
+1007/s00371-017-1395-4 7
+[22] B. H. Le and Z. Deng. Interactive cage generation for mesh deformation. In Proceedings of the 21st ACM SIGGRAPH Symposium on
+Interactive 3D Graphics and Games, I3D ’17, pp. 1–9. Association
+for Computing Machinery, New York, NY, USA, Feb. 2017. doi: 10.
+1145/3023368.3023369 2
+[23] K. Lee, J. Yi, and Y. Lee. FarfetchFusion: Towards Fully Mobile Live
+3D Telepresence Platform. In Proceedings of the 29th Annual International Conference on Mobile Computing and Networking. ACM,
+Madrid Spain, July 2023. doi: 10.1145/3570361.3592525 1, 7
+[24] K. Lee, J. Yi, Y. Lee, S. Choi, and Y. M. Kim. GROOT: a real-time
+
+streaming system of high-fidelity volumetric videos. In Proceedings of
+the 26th Annual International Conference on Mobile Computing and
+Networking, pp. 1–14. ACM, London United Kingdom, Sept. 2020.
+doi: 10.1145/3372224.3419214 1
+[25] J. Liu, B. Zhu, F. Wang, Y. Jin, W. Zhang, Z. Xu, and S. Cui. CaV3:
+Cache-assisted Viewport Adaptive Volumetric Video Streaming. In
+2023 IEEE Conference Virtual Reality and 3D User Interfaces (VR),
+pp. 173–183, Mar. 2023. ISSN: 2642-5254. doi: 10.1109/VR55154.
+2023.00033 2, 7
+[26] Y. Liu, B. Han, F. Qian, A. Narayanan, and Z.-L. Zhang. Vues: practical mobile volumetric video streaming through multiview transcoding.
+In Proceedings of the 28th Annual International Conference on Mobile Computing And Networking, pp. 514–527. ACM, Sydney NSW
+Australia, Oct. 2022. doi: 10.1145/3495243.3517027 1
+[27] G. Luo, Z. Deng, X. Jin, X. Zhao, W. Zeng, W. Xie, and H. Seo.
+3D mesh animation compression based on adaptive spatio-temporal
+segmentation. In Proceedings of the ACM SIGGRAPH Symposium on
+Interactive 3D Graphics and Games, I3D ’19, pp. 1–10. Association
+for Computing Machinery, New York, NY, USA, May 2019. doi: 10.
+1145/3306131.3317017 7
+[28] G. Luo, Z. Deng, X. Zhao, X. Jin, W. Zeng, W. Xie, and H. Seo.
+Spatio-temporal Segmentation Based Adaptive Compression of Dynamic Mesh Sequences. ACM Trans. Multimedia Comput. Commun.
+Appl., 16(1):14:1–14:24, Mar. 2020. doi: 10.1145/3377475 7
+[29] A. Maglo, G. Lavoué, F. Dupont, and C. Hudelot. 3D Mesh Compression: Survey, Comparisons, and Emerging Trends. ACM Comput.
+Surv., 47(3):44:1–44:41, Feb. 2015. doi: 10.1145/2693443 1
+[30] B. Mildenhall, P. P. Srinivasan, M. Tancik, J. T. Barron, R. Ramamoorthi, and R. Ng. NeRF: Representing Scenes as Neural Radiance Fields
+for View Synthesis, Aug. 2020. arXiv:2003.08934 [cs]. 1, 2
+[31] S. Orts-Escolano, C. Rhemann, S. Fanello, W. Chang, A. Kowdle, Y. Degtyarev, D. Kim, P. L. Davidson, S. Khamis, M. Dou,
+V. Tankovich, C. Loop, Q. Cai, P. A. Chou, S. Mennicken, J. Valentin,
+V. Pradeep, S. Wang, S. B. Kang, P. Kohli, Y. Lutchyn, C. Keskin,
+and S. Izadi. Holoportation: Virtual 3D Teleportation in Real-time.
+In Proceedings of the 29th Annual Symposium on User Interface Software and Technology, UIST ’16, pp. 741–754. Association for Computing Machinery, New York, NY, USA, 2016. doi: 10.1145/2984511
+.2984517 2, 7
+[32] F. Payan and M. Antonini. Temporal wavelet-based compression for
+3D animated models. Computers & Graphics, 31(1):77–88, Jan. 2007.
+doi: 10.1016/j.cag.2006.09.009 7
+[33] T. W. Sederberg and S. R. Parry. Free-form deformation of solid geometric models. ACM SIGGRAPH Computer Graphics, 20(4):151–
+160, Aug. 1986. doi: 10.1145/15886.15903 2
+[34] R. Sheth. rbsheth/Open3DGC, Aug. 2024. original-date: 2019-0408T16:32:11Z. 2
+[35] P. Stotko, S. Krumpen, M. B. Hullin, M. Weinmann, and R. Klein.
+SLAMCast: Large-Scale, Real-Time 3D Reconstruction and Streaming for Immersive Multi-Client Live Telepresence. IEEE Transactions on Visualization and Computer Graphics, 25(5):2102–2112,
+May 2019. doi: 10.1109/TVCG.2019.2899231 2
+[36] R. W. Sumner, J. Schmid, and M. Pauly. Embedded Deformation for
+Shape Manipulation. 2007. 2, 7
+[37] F. Tosi, Y. Zhang, Z. Gong, E. Sandström, S. Mattoccia, M. R. Oswald,
+and M. Poggi. How NeRFs and 3D Gaussian Splatting are Reshaping
+SLAM: a Survey, Apr. 2024. arXiv:2402.13255 [cs]. 1, 2
+[38] J. van der Hooft, S. Petrangeli, T. Wauters, R. Huysegems, P. Rondao Alface, T. Bostoen, and F. De Turck. HTTP/2-based adaptive
+streaming of HEVC video over 4G/LTE networks. IEEE Communications Letters, 20(11):2177–2180, 2016. 6
+[39] I. Viola and P. Cesar. Volumetric video streaming: Current approaches
+and implementations, Sept. 2022. arXiv:2209.01982 [cs, eess]. 1
+[40] Y. Wang, D. Zhao, H. Zhang, C. Huang, T. Gao, Z. Guo, L. Pang,
+and H. Ma. Hermes: Leveraging Implicit Inter-Frame Correlation
+for Bandwidth-Efficient Mobile Volumetric Video Streaming. In Proceedings of the 31st ACM International Conference on Multimedia,
+pp. 9185–9193. ACM, Ottawa ON Canada, Oct. 2023. doi: 10.1145/
+3581783.3613907 2
+[41] Y. Yao, B. Deng, W. Xu, and J. Zhang. Fast and Robust Non-
+
+Rigid Registration Using Accelerated Majorization-Minimization,
+Feb. 2023. arXiv:2206.03410 [cs]. doi: 10.48550/arXiv.2206.03410
+3, 5
+[42] A. Zhang, C. Wang, B. Han, and F. Qian. YuZu: Neural-Enhanced
+Volumetric Video Streaming. 1, 7
+[43] Y. Zhou, S. Wang, W. Li, C. Zhang, L. Rao, P. Cheng, Y. Xu,
+J. Ke, W. Feng, W. Zhou, H. Xu, Y. Gao, Y. Ding, W. Tang, and
+S. Jiao. Live4D: A Real-time Capture System for Streamable Volumetric Video. In SIGGRAPH Asia 2023 Technical Communications,
+pp. 1–4. ACM, Sydney NSW Australia, Nov. 2023. doi: 10.1145/
+3610543.3626178 2
+
+

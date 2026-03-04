@@ -1,0 +1,120 @@
+﻿\documentclass{article}
+\usepackage{fontspec}
+\usepackage{xeCJK}
+\usepackage[utf8]{inputenc}
+\usepackage{geometry}
+
+% === 表格必须的宏包 ===
+\usepackage{booktabs}   % 提供了 \toprule, \midrule, \bottomrule
+\usepackage{graphicx}   % 提供了 \resizebox
+\usepackage{xcolor}     % 提供了 \textcolor
+\usepackage{pifont}     % 提供了特殊符号支持
+\usepackage{amssymb}    % 提供了数学符号
+
+% === 定义对勾和叉号 ===
+% 如果编译报错说 "Undefined control sequence \XSolidBrush"，请加上这两行定义：
+\newcommand{\cmark}{\ding{51}} % 定义对勾
+\newcommand{\xmark}{\ding{55}} % 定义叉号
+% 或者如果你坚持用我代码里的 \XSolidBrush 和 \Checkmark，请添加：
+\usepackage{bbding} 
+% 注意：如果 bbding 和 amssymb 冲突，建议直接用 pifont 自定义（如下）：
+% \newcommand{\Checkmark}{\ding{51}}
+% \newcommand{\XSolidBrush}{\ding{55}}
+\setCJKmainfont{SimSun}
+\usepackage{xcolor} % 保持原有
+\definecolor{ForestGreen}{RGB}{34,139,34} % <--- 手动定义这个颜色
+\begin{document}
+\setcounter{section}{1}
+
+\section{First-Person Vision and Action Control: Geometric Principles and Data Pathways for Embodied Intelligence}
+Building on the introduction, this section advances a paradigm-level claim: real-world embodied intelligence relies primarily on first-person perception and closed-loop decision making, not on external, fixed global cameras. Artificially decoupling the reference frames of perception and action forces policy learning into a structural generalization trap and yields closed-loop instability under extrinsic perturbations. The ultimate objective of embodied learning is executable motor control rather than static semantic labels; models must therefore learn the dynamics of how actions change future observations, not simply recognize "what is in the scene." The argument is structured into four parts: how first-person geometry binds observation and action; why occlusion serves as an inductive bias for temporal reasoning and active perception; how VLMs provide semantic and task-decomposition interfaces; and how canonical coordinates plus scalable data collection enable cross-embodiment alignment.
+
+\subsection{Structural Costs of Third-Person Calibration Dependence}
+\label{sec:exocentric_decoupling}
+In embodied training, using external fixed cameras to collect demonstrations or to train perception--control policies decouples the camera coordinate frame from the agent's kinematic chain; the extrinsics are often treated as constants or weak conditions during training. The fundamental defect of such viewpoints is not occlusion or clarity, but the geometric separation between the observation coordinate frame and the action space. Because of this separation, policies can misinterpret specific camera projections as task-critical features (i.e., ``shortcut reliance''), thereby neglecting the relative geometry required by the task.
+
+Formally, the bottleneck of the third-person paradigm is not that extrinsics are inestimable, but that extrinsics become static within the training distribution. A single-step observation can be written as
+\begin{equation}
+o_t = g(s_t, \theta_{\mathrm{ext}}),
+\end{equation}
+where $s_t$ is the agent state and $\theta_{\mathrm{ext}}$ denotes camera extrinsics. The policy learns
+\begin{equation}
+\pi(a_t \mid h_t),
+\end{equation}
+where $h_t$ is the history of observations and actions. Although hand--eye calibration can reliably recover $\theta_{\mathrm{ext}}$\cite{tsai1989new, koide2019general}, this only solves parameter estimation and does not change how the training distribution covers the space of extrinsics. When training samples only one or a few fixed extrinsic configurations, $h_t$ internalizes the camera projection structure, encourages shortcut reliance, and anchors decisions to extrinsic-specific projections in an absolute reference frame rather than the task's relative geometry. As a result, the policy is constrained only within a local region of the extrinsic space; at deployment, even small shifts in camera pose, installation perturbations, or drift can push observations out of distribution and trigger sharp drops in closed-loop performance. This failure is not mere engineering noise, but a structural generalization bottleneck caused by the geometric decoupling of a ``bystander viewpoint.''
+
+To substantiate the claim that geometric decoupling degrades generalization, two recent lines of work provide direct evidence. VISTA starts from fixed-camera demonstrations and augments data with zero-shot novel-view synthesis to improve robustness to camera pose changes\cite{tian2024view}. MANGO points out that extrinsics and imaging-statistics mismatch in Sim2Real creates a significant domain gap, and uses unpaired image translation to maintain cross-domain viewpoint consistency, thereby improving success under unseen views\cite{coholich2026sim2real}. These methods are effective, but they expose a problematic cost structure: computational budget is diverted to compensate for sensor-induced geometric mismatch rather than learning the task itself. This implies that the exocentric paradigm is structurally inefficient, requiring ever-increasing model capacity to repair errors introduced by the sensor layout. Consequently, exocentric pipelines are forced to incorporate complex generative or translation modules solely to bridge these layout-induced distribution gaps, incurring significant engineering and computational overhead; by contrast, egocentric vision more readily captures task-invariant geometry---key geometric structures that remain stable across viewpoint and extrinsic changes. Thus, we do not claim that exocentric approaches ``cannot work,'' but that their cost is higher and their brittleness greater in open environments.
+
+By contrast, egocentric vision changes the ``observation--action decoupling'' constraint at the source. When the camera is rigidly attached to the agent's kinematic chain, visual information and actions share the same coordinate frame; changes in extrinsics are no longer external disturbances but direct consequences of the agent's actions (endogenous variables). Each action then induces more stable action-conditioned statistics in the camera frame---global optical flow in navigation, and proprioception-driven local visual dynamics in manipulation. For the policy, this means a predictable structural linkage between actions and observations, making it easier to form action-centered representations and reducing sensitivity to extrinsic drift. Unlike third-person methods that rely on changes in external reference frames, egocentric vision achieves geometric alignment through the agent--environment's endogenous interaction frame, so policy learning can focus on task-relevant relative geometry and explicitly lock onto the causal chain of ``how actions change future observations.'' This geometric coupling explains why egocentric vision is better suited to closed-loop learning; however, closed-loop learning still faces sources of uncertainty intrinsic to the egocentric setting, which the next subsection addresses via the role of occlusion.
+
+\subsection{Occlusion-Driven Temporal Reasoning and Active Perception}
+\label{sec:occlusion_temporal}
+Mainstream literature often treats limited field of view (FoV) and frequent self-occlusion in first-person (egocentric) settings as defects to be "fixed," typically by adding static third-person cameras to maximize visibility and remove occlusion uncertainty. Our claim is the opposite: visibility maximization is not simply denoising; it systematically removes the key causal structure required for closed-loop control learning. Occlusion is not an occasional disturbance but a regular product of embodied interaction, tightly coupled with action choice. Removing it from data and training settings eliminates the evolutionary pressure required to develop temporal reasoning and information-seeking behavior. By eliminating environmental "friction," this engineering shortcut obviates the need for the agent to maintain a latent world model, effectively stunting the emergence of robust temporal capabilities. External cameras need not be removed entirely; a more robust design keeps first-person as the primary channel, with third-person as safety redundancy and global supplement. This perspective also aligns with the view that motion control, not semantic labeling, is the core objective: the central challenge is not object recognition but "maintaining executable actions under occlusion and uncertainty."
+
+First-person manipulation naturally breaks the assumption that one-step observation is approximately sufficient. In contact-intensive tasks such as grasping, insertion, and opening/closing, target states repeatedly enter and leave view as hands, tools, or body poses change, making key variables locally unobservable. Stable execution therefore requires temporal context to resolve ambiguity, track latent variables, and predict future observability. Occlusion thus pushes embodied learning into a POMDP regime, forcing policies to evolve from reflexive mappings to temporal reasoning with an updatable state or belief representation (i.e., a latent world model). Such a shift raises learning complexity and reduces sample efficiency during early training, but the near-term cost is a necessary investment for long-term robustness and generalization. More importantly, the cost corresponds to the causal structure required by closed-loop control, not a shortcut that semantic labels can replace.
+
+First-person occlusion is also highly structured statistically. The onset, duration, and release of occlusion align with interaction phases: pre-contact approach, peak occlusion during grasp, viewpoint restructuring during transport, and re-exposure after completion. This property indicates occlusion provides task-level self-supervision by signaling when memory is needed and when beliefs should be updated. Compared with third-person settings, this occlusion signal aligns more directly with key stages of closed-loop control, making it more conducive to learning operation-oriented temporal representations.
+
+Occlusion further makes active perception necessary. Under partial observability, an agent must adjust posture, change viewpoint, or reposition the end effector to actively acquire information, turning perception from passive intake into task-directed probing. The process of acting to disambiguate is consistent with classical active vision/active perception theory: perception is controllable; action changes both world state and observation; information acquisition is itself part of the policy\cite{bajcsy1988active, aloimonos1988active}. A static third-person camera short-circuits this active-perception loop. By providing a global view, it bypasses the need for information-seeking actions, rendering disambiguation behaviors unnecessary and unrewarded during training. Empirical results also support this mechanism-level argument. Recent imitation-learning work based on first-person demonstrations further validates this view. EgoMimic, for example, extracts supervision synchronized with action execution from first-person video and uses sequence context plus hand motion cues to align observable and unobservable states, enabling more stable policy learning\cite{egomimic2024}. These results suggest that occlusion, rather than being a mere obstacle, acts as a structural constraint that forces the policy to learn robust temporal representations and active state-estimation strategies. The following subsection discusses how semantic interfaces align with this closed-loop requirement.
+
+\subsection{VLM as a Semantic Interface Rather Than a Controller}
+\label{sec:vlm_bridge}
+First-person geometric coupling resolves the structural problem of aligning observation and action, but it does not automatically answer "what should be done now." Open-world manipulation requires identifying goals, understanding relations, and correcting failures in complex scenes. VLMs should therefore serve as semantic interfaces rather than controllers: they provide reusable semantic coordinates and task-decomposition mechanisms, shifting the bottleneck from "learning perception from scratch" to "aligning semantics with executable control." This pathway has been validated in multiple VLM-based robotic systems\cite{radford2021clip,driess2023palme}. In sum, VLMs provide semantic scaffolding, not real-time motor control.
+
+From a capability decomposition view, VLMs provide actionable gains along at least three dimensions. First, they offer scene understanding beyond pixels, mapping objects, attributes, and affordance cues into a unified semantic space, thereby shrinking the search space of interaction targets and primitives under weaker supervision. Second, VLMs can parse intent from first-person observations and translate high-level instructions into local subgoal sequences tied to the current view, rewriting long-horizon tasks into a series of short-horizon control problems. Third, VLMs use world knowledge to reason zero-shot about novel situations, providing a controllable interface for failure explanation and recovery, improving robustness and debuggability in open-world deployment\cite{radford2021clip,driess2023palme}.
+At the same time, VLMs must be explicitly bounded: they are not 50--100 Hz controllers due to their high inference latency and token-generation overhead, and thus should not directly drive motors. Their responsibility should be concentrated in goal setting, reward shaping, and task interfaces, while low-level control is handled by high-frequency vision-action policies. This division decouples semantics and dynamics in time while aligning them at the task level.
+
+VLMs are thus not simply "optional"; they are a necessary interface for making the first-person paradigm operational in open-world settings. They anchor task semantics to first-person observations, allowing geometric alignment to serve executable motor control and providing stable task coordinates for cross-scenario expansion. Yet a semantic interface alone does not resolve the unidentifiability of action alignment; the following subsection discusses how VR provides observation-action co-origin data to complete canonical coordinate alignment.
+
+\subsection{VR Training and Canonical Coordinate Alignment}
+\label{sec:vr_training}
+Compared to passive video, VR's key value is not that it is "cheaper," but that it provides observation-action co-origin geometric alignment. Operators act from the robot's or simulator's first-person view; the system synchronously records head pose and hand/controller trajectories and maps them to executable commands, producing truly in-domain demonstrations\cite{iyer2024openteach}. Here VR is not a "data collection platform" but a "geometric aligner." This places relative poses and action trajectories in the same coordinate frame, reducing cross-embodiment ambiguity at the source.
+Ego4D significantly expands first-person semantic coverage\cite{grauman2022ego4d}, but its core capability remains "what is observed," not "how to act." The critical bottleneck is the unidentifiability of action intent. Passive video lacks action ground truth and proprioceptive signals, and mapping high-DoF human hand motion to heterogeneous robot end effectors is inherently multi-solution and partially unidentifiable. While kinematic mismatch (human hand vs. robot gripper) persists in both settings, VR resolves the geometric alignment of intent, ensuring that the recorded trajectory---however kinematically distinct---is structurally isomorphic to the desired robot task.
+Furthermore, continuing to use third-person reference frames amplifies the problem, because absolute coordinates entangle sensor-layout variation with embodiment variation, forcing a single representation to jointly learn "how the camera sees" and "how the body moves." At the same time, geometric alignment does not automatically imply dynamical alignment. Friction, mass distribution, and force feedback remain core Sim2Real challenges.
+
+Under observation-action co-origin settings, a more natural interaction-state representation is not absolute pose in world coordinates, but relative relations in camera or end-effector coordinates. For example, relative pose can be expressed as
+\begin{equation}
+\Delta T_t = T_{\mathrm{ee}}^{-1}(t)\,T_{\mathrm{obj}}(t)
+\end{equation}
+to characterize the end-effector/target relationship. This representation is more stable across camera mounts and robot morphologies because it encodes task geometry directly: how the end effector should move relative to the target and when contact should occur, rather than how the scene projects under a fixed camera pose. In the dynamics dimension, a viable path is to treat vision as a feedforward cue for force (vision as force anticipation) and randomize friction coefficients, mass, and contact parameters in simulation to improve robustness to real interaction-force variations\cite{tobin2017domainrand}.
+
+Within this canonical coordinate system, cross-embodiment affordance alignment becomes operational. Cross-robot data aggregation already indicates that multi-embodiment trajectories improve generalization\cite{brohan2023openx, walke2023bridgedata}; however, without first-person action alignment, data fusion still requires complex post-processing across heterogeneous reference frames and action parameterizations. By normalizing interaction geometry into relative representations, first-person vision reduces embodiment differences mainly to low-dimensional execution constraints while preserving task-space isomorphism. As a result, the core transfer challenge from human demonstrations to robot execution is no longer semantic absence, but learning reusable closed-loop control policies in a unified relative-geometric coordinate system. At the level of geometric intent, this maximally distills human interaction intuition into reusable closed-loop control policies. In sum, first-person vision is not an extra data modality; it reframes the embodied-learning alignment problem as a geometric representation problem that is identifiable, reusable, and scalable. Therefore, we argue that first-person vision is not merely a data modality, but an operational canonical coordinate system that renders embodied data scalable, transferable, and strictly aligned with the physics of interaction.
+
+\begin{table*}[t]
+\centering
+\caption{\textbf{Binary Gap Analysis of Representative Methods.} We provide a binary author assessment of representative frameworks under the structural requirements for embodied control defined in Sec.~3. Each attribute is marked as either present or absent.}
+\label{tab:sota_comparison}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{l|c|c|c|c|c|c}
+\toprule
+\textbf{Method} & \textbf{Core Paradigm} & \textbf{First-Person View} & \textbf{Explicit Action Signal} & \textbf{Identifiable Inverse Dynamics} & \textbf{Grounded Physics} & \textbf{Closed-Loop Ready} \\ \midrule
+
+% === Type I ===
+\multicolumn{7}{l}{\textit{\textbf{Type I: Passive Video Representation Learning on Internet-Scale Videos}}} \\ 
+\quad \textbf{R3M} \cite{nair2022r3m} & Contrastive Learning & \textcolor{red}{\XSolidBrush} & \textcolor{red}{\XSolidBrush} & \textcolor{red}{\XSolidBrush} & \textcolor{red}{\XSolidBrush} & \textcolor{red}{\XSolidBrush} \\
+\quad \textbf{VIP} \cite{ma2023vip} & Value-based Representation & \textcolor{red}{\XSolidBrush} & \textcolor{red}{\XSolidBrush} & \textcolor{red}{\XSolidBrush} & \textcolor{red}{\XSolidBrush} & \textcolor{red}{\XSolidBrush} \\
+\quad \textbf{VC-1} \cite{majumdar2023vc1} & MAE-style Scaling & \textcolor{red}{\XSolidBrush} & \textcolor{red}{\XSolidBrush} & \textcolor{red}{\XSolidBrush} & \textcolor{red}{\XSolidBrush} & \textcolor{red}{\XSolidBrush} \\ \midrule
+
+% === Type II ===
+\multicolumn{7}{l}{\textit{\textbf{Type II: Generative World Models for Video Prediction}}} \\ 
+\quad \textbf{Genie} \cite{bruce2024genie} & Latent Action Model & \textcolor{red}{\XSolidBrush} & \textcolor{red}{\XSolidBrush} & \textcolor{red}{\XSolidBrush} & \textcolor{red}{\XSolidBrush} & \textcolor{red}{\XSolidBrush} \\
+\quad \textbf{Sora} \cite{openai2024sora} & Diffusion Video Model & \textcolor{red}{\XSolidBrush} & \textcolor{red}{\XSolidBrush} & \textcolor{red}{\XSolidBrush} & \textcolor{red}{\XSolidBrush} & \textcolor{red}{\XSolidBrush} \\
+\quad \textbf{UniSim} \cite{yang2023unisim} & Neural Simulator & \textcolor{red}{\XSolidBrush} & \textcolor{red}{\XSolidBrush} & \textcolor{red}{\XSolidBrush} & \textcolor{red}{\XSolidBrush} & \textcolor{red}{\XSolidBrush} \\ \midrule
+
+% === Type III ===
+% === Type III ===
+\multicolumn{7}{l}{\textit{\textbf{Type III: Passive Ego-Vision on Human Ego-Videos}}} \\ 
+\quad \textbf{Ego4D} \cite{grauman2022ego4d} & Dataset and Benchmark & \textcolor{ForestGreen}{\Checkmark} & \textcolor{red}{\XSolidBrush} & \textcolor{red}{\XSolidBrush} & \textcolor{red}{\XSolidBrush} & \textcolor{red}{\XSolidBrush} \\
+\quad \textbf{Epic-Kitchens} \cite{damen2018scaling} & Action Recognition & \textcolor{ForestGreen}{\Checkmark} & \textcolor{red}{\XSolidBrush} & \textcolor{red}{\XSolidBrush} & \textcolor{red}{\XSolidBrush} & \textcolor{red}{\XSolidBrush} \\
+\quad \textbf{Ego-Exo4D} \cite{grauman2023egoexo} & Multi-view Capture & \textcolor{ForestGreen}{\Checkmark} & \textcolor{red}{\XSolidBrush} & \textcolor{red}{\XSolidBrush} & \textcolor{red}{\XSolidBrush} & \textcolor{red}{\XSolidBrush} \\ \midrule
+% === Type IV (Ours) ===
+\multicolumn{7}{l}{\textit{\textbf{Type IV: Causal Control Requirement as Target Paradigm}}} \\ 
+\quad \textbf{Target Paradigm} & \textbf{Ego-Control and Grounded Dynamics} & \textcolor{ForestGreen}{\Checkmark} & \textcolor{ForestGreen}{\Checkmark} & \textcolor{ForestGreen}{\Checkmark} & \textcolor{ForestGreen}{\Checkmark} & \textcolor{ForestGreen}{\Checkmark} \\ \bottomrule
+\end{tabular}%
+}
+\vspace{-2mm}
+{\footnotesize \textbf{Notes:} Binary symbol assessment under the control requirements of this paper.}
+\end{table*}
+\bibliographystyle{plain}
+\bibliography{references}
+\end{document}

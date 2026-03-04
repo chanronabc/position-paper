@@ -1,0 +1,73 @@
+\begin{thebibliography}{10}
+
+\bibitem{aloimonos1988active}
+J.~Aloimonos, Isaac Weiss, and Amit Bandyopadhyay.
+\newblock Active vision.
+\newblock {\em International Journal of Computer Vision}, 1(4):333--356, 1988.
+
+\bibitem{bajcsy1988active}
+Ruzena Bajcsy.
+\newblock Active perception.
+\newblock {\em Proceedings of the {IEEE}}, 76(8):966--1005, 1988.
+
+\bibitem{brohan2023openx}
+Anthony Brohan, Noah Brown, Justice Carpenter, Joseph Chebotar, Xingyu Dai, Chelsea Finn, Karl Hausman, Yevgen Chebotar, Alexander Herzog, Erik Hsu, Jasmine Hsu, Tony Lee, Yao Lu, Sergio Guadarrama, Vincent Vanhoucke, Fei Xia, Ted Xiao, et~al.
+\newblock {RT-X}: A massive, multitask, multirobot dataset for robotics research.
+\newblock {\em CoRR}, abs/2310.08864, 2023.
+
+\bibitem{egomimic2024}
+Shuo Cheng, Jiawei Wang, Joseph Ki, Yinfei Yang, Ge~Yang, Hong-Xing Yu, Pieter Abbeel, Jitendra Malik, Ion Stoica, and Xiaolong Wang.
+\newblock {EgoMimic}: Scaling imitation learning via egocentric video.
+\newblock {\em CoRR}, abs/2410.24221, 2024.
+
+\bibitem{driess2023palme}
+Danny Driess, Fei Xia, Megan Finch, Huy Ha, Yen-Chen Lin, Ilya Sutskever, Pierre Sermanet, Igor Mordatch, Sergey Levine, Dorsa Sadigh, and Karol Hausman.
+\newblock {PaLM-E}: An embodied multimodal language model.
+\newblock {\em CoRR}, abs/2303.03378, 2023.
+
+\bibitem{grauman2022ego4d}
+Kristen Grauman, Andrew Westbury, Eugeniu Potlapalli, Matthew Chavis, Alex Cartillier, Jason Chou, Anand~M. Chowdhury, Antoneta Funi, Hao Fu, Chaitanya Guntupalli, Dinesh Raju, Rentuo Song, Jet-Son Yu, Michael Burke, Ben French, Raghav Khandelwal, Jonathan~N. Mart{\i}nez, Jonathan~M. Reizenstein, Lucy Li, Xitong Li, Yiming Li, Nandita Nagarajan, Valts Blukis, Xiaohan Wang, Jianing Zhang, Yuchen Zhang, Jitendra Malik, Dhruv Batra, Devi Parikh, Kristen Grauman, Andrew Zisserman, and Lorenzo Torresani.
+\newblock Ego4d: Around the world in 3,000 hours of egocentric video.
+\newblock In {\em Proceedings of the {IEEE/CVF} Conference on Computer Vision and Pattern Recognition ({CVPR})}, pages 18995--19012, 2022.
+
+\bibitem{iyer2024openteach}
+Aadhithya Iyer, Zhuoran Peng, Yinlong Dai, Irmak Guzey, Siddhant Haldar, Soumith Chintala, and Lerrel Pinto.
+\newblock Open teach: A versatile teleoperation system for robotic manipulation.
+\newblock {\em CoRR}, abs/2403.07870, 2024.
+
+\bibitem{koide2019general}
+Kenji Koide, Yuya Genma, Masataka Yanase, and Eijiro Takeuchi.
+\newblock General hand-eye calibration based on reprojection error minimization.
+\newblock In {\em 2019 {IEEE/RSJ} International Conference on Intelligent Robots and Systems ({IROS})}, pages 5441--5448, 2019.
+
+\bibitem{coholich2026sim2real}
+Alekas Koralewski, Sam Coholich, Solly Fuchs, Mikhail Lyubman, Kuan Fang, Deepak Pathak, Gavriel State, and Kimin Lee.
+\newblock {MANGO}: Sim2real generalization through a full-stack visual domain randomization pipeline.
+\newblock {\em CoRR}, abs/2601.09605, 2026.
+
+\bibitem{radford2021clip}
+Alec Radford, Jong~Wook Kim, Chris Hallacy, Aditya Ramesh, Gabriel Goh, Sandhini Agarwal, Girish Sastry, Amanda Askell, Pamela Mishkin, Jack Clark, Gretchen Krueger, and Ilya Sutskever.
+\newblock Learning transferable visual models from natural language supervision.
+\newblock {\em CoRR}, abs/2103.00020, 2021.
+
+\bibitem{tian2024view}
+Shouyuan Tian, Arjun Gupta, Oier Mees, Simon Schmeisser, Serhii Hurov, Katja Bauer, Bastian Leibe, Wolfram Burgard, Lerrel Pinto, and Rudolf Lioutikov.
+\newblock View-invariant policy learning via zero-shot novel view synthesis.
+\newblock {\em CoRR}, abs/2409.03685, 2024.
+
+\bibitem{tobin2017domainrand}
+Josh Tobin, Rachel Fong, Alex Ray, Jonas Schneider, Wojciech Zaremba, and Pieter Abbeel.
+\newblock Domain randomization for transferring deep neural networks from simulation to the real world.
+\newblock {\em CoRR}, abs/1703.06907, 2017.
+
+\bibitem{tsai1989new}
+Roger~Y. Tsai and Reimar~K. Lenz.
+\newblock A new technique for fully autonomous and efficient 3d robotics hand/eye calibration.
+\newblock {\em {IEEE} Transactions on Robotics and Automation}, 5(3):345--358, 1989.
+
+\bibitem{walke2023bridgedata}
+Homer~Rich Walke, Karl Pertsch, Siddharth Karamcheti, Ted Xiao, Andrew Zhai, Ethz-Asian Hsu, Raphael Xuan, Vandi{\'{e}} Masse, Rohan Baijal, Ofir Nachum, Claire Tomlin, Sergey Levine, Jitendra Malik, and Chelsea Finn.
+\newblock Bridgedata {V2}: A dataset for robot learning at scale.
+\newblock In Alekh Agarwal and Francesca Ficuciello, editors, {\em Proceedings of The 7th Conference on Robot Learning}, volume 229 of {\em Proceedings of Machine Learning Research}, pages 1723--1736. PMLR, 2023.
+
+\end{thebibliography}

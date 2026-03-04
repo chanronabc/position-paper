@@ -1,0 +1,54 @@
+# Fdb version 4
+["bibtex build/position_paper_section3_en"] 1770725593.66482 "build/position_paper_section3_en.aux" "build/position_paper_section3_en.bbl" "build/position_paper_section3_en" 1770725600.03367 0
+  "./references.bib" 1770639270 9111 9d3b3236dbac4051a3a38ed79e95ee76 ""
+  "build/position_paper_section3_en.aux" 1770725596 754 1ccd116a2f42de96addd3b6ee94fd54f "xelatex"
+  "c:/texlive/2024/texmf-dist/bibtex/bst/base/plain.bst" 1715416737 20613 bd3fbfa9f64872b81ac57a0dd2ed855f ""
+  (generated)
+  "build/position_paper_section3_en.bbl"
+  "build/position_paper_section3_en.blg"
+  (rewritten before read)
+["xdvipdfmx"] 1770725598.52225 "build/position_paper_section3_en.xdv" "build/position_paper_section3_en.pdf" "build/position_paper_section3_en" 1770725600.03898 0
+  "build/position_paper_section3_en.xdv" 1770725596 81076 5dfba4068e8c0bd56b02ef73d2172ea6 "xelatex"
+  (generated)
+  "build/position_paper_section3_en.pdf"
+  (rewritten before read)
+["xelatex"] 1770725594.53117 "c:/Users/12102/Desktop/position_paper/position_paper_section3_en.tex" "build/position_paper_section3_en.xdv" "position_paper_section3_en" 1770725600.03563 0
+  "build/position_paper_section3_en.aux" 1770725596 754 1ccd116a2f42de96addd3b6ee94fd54f "xelatex"
+  "build/position_paper_section3_en.bbl" 1770725594 1497 2ef584271ab4ef2fdb51953302226dbf "bibtex build/position_paper_section3_en"
+  "c:/Users/12102/Desktop/position_paper/position_paper_section3_en.tex" 1770710891 7132 b54ed31db3ca0d02c11f19a1d7b8949d ""
+  "c:/texlive/2024/texmf-dist/fonts/map/fontname/texfonts.map" 1715418232 3524 cb3e574dea2d1052e39280babc910dc8 ""
+  "c:/texlive/2024/texmf-dist/fonts/tfm/public/cm/cmmi10.tfm" 1715417123 1528 abec98dbc43e172678c11b3b9031252a ""
+  "c:/texlive/2024/texmf-dist/fonts/tfm/public/cm/cmmi6.tfm" 1715417123 1512 f21f83efb36853c0b70002322c1ab3ad ""
+  "c:/texlive/2024/texmf-dist/fonts/tfm/public/cm/cmmi8.tfm" 1715417123 1520 eccf95517727cb11801f4f1aee3a21b4 ""
+  "c:/texlive/2024/texmf-dist/fonts/tfm/public/cm/cmr10.tfm" 1715417123 1296 45809c5a464d5f32c8f98ba97c1bb47f ""
+  "c:/texlive/2024/texmf-dist/fonts/tfm/public/cm/cmr6.tfm" 1715417123 1300 b62933e007d01cfd073f79b963c01526 ""
+  "c:/texlive/2024/texmf-dist/fonts/tfm/public/cm/cmr8.tfm" 1715417123 1292 21c1c5bfeaebccffdb478fd231a0997d ""
+  "c:/texlive/2024/texmf-dist/fonts/tfm/public/cm/cmsy10.tfm" 1715417123 1124 6c73e740cf17375f03eec0ee63599741 ""
+  "c:/texlive/2024/texmf-dist/fonts/tfm/public/cm/cmsy6.tfm" 1715417123 1116 933a60c408fc0a863a92debe84b2d294 ""
+  "c:/texlive/2024/texmf-dist/fonts/tfm/public/cm/cmsy8.tfm" 1715417123 1120 8b7d695260f3cff42e636090a8002094 ""
+  "c:/texlive/2024/texmf-dist/tex/latex/base/article.cls" 1715419191 20144 147463a6a579f4597269ef9565205cfe ""
+  "c:/texlive/2024/texmf-dist/tex/latex/base/fontenc.sty" 1715419191 5119 a04a8b68ab4f6ce800a41f7f8012a10e ""
+  "c:/texlive/2024/texmf-dist/tex/latex/base/size11.clo" 1715419191 8464 59874a3b0776c73e2a138b025d8473dd ""
+  "c:/texlive/2024/texmf-dist/tex/latex/base/ts1cmr.fd" 1715419191 2430 fce77d7e103eb98b6c4d486ae1d466c0 ""
+  "c:/texlive/2024/texmf-dist/tex/latex/cjk/texinput/CJKfntef.sty" 1715417087 12851 25a9b5cc006609feb5c9a20ce24a5392 ""
+  "c:/texlive/2024/texmf-dist/tex/latex/ctex/ctexhook.sty" 1715417450 6505 33157acfddefdd8fd513e2308e07a435 ""
+  "c:/texlive/2024/texmf-dist/tex/latex/fontspec/fontspec-xetex.sty" 1715418247 164302 42098388a395d5366ff700c4c4bb7c04 ""
+  "c:/texlive/2024/texmf-dist/tex/latex/fontspec/fontspec.cfg" 1715418247 549 c4adac819276241fea8eb79c5ab7b99e ""
+  "c:/texlive/2024/texmf-dist/tex/latex/fontspec/fontspec.sty" 1715418247 3755 a9e5582d1ee02300158ef34a5628c64c ""
+  "c:/texlive/2024/texmf-dist/tex/latex/l3backend/l3backend-xetex.def" 1715419143 31593 8c3ca3b4ad881d265b6cb2e2e6db3e7d ""
+  "c:/texlive/2024/texmf-dist/tex/latex/l3kernel/expl3.sty" 1715419151 6565 5adfba02f2f76cda4051952f7358a326 ""
+  "c:/texlive/2024/texmf-dist/tex/latex/l3packages/xparse/xparse.sty" 1715419163 9327 5639c769ba7d5bb81b757ffe41c01cb5 ""
+  "c:/texlive/2024/texmf-dist/tex/latex/l3packages/xtemplate/xtemplate-2023-10-10.sty" 1715419163 49753 715423f8c411773dc3698602d0fb87ba ""
+  "c:/texlive/2024/texmf-dist/tex/latex/l3packages/xtemplate/xtemplate.sty" 1715419163 1174 a8cd1527a0b30ca2f6810848a66fa643 ""
+  "c:/texlive/2024/texmf-dist/tex/xelatex/xecjk/xeCJK.cfg" 1715422651 408 7369c27beaa819c5f46de3795b22ee3e ""
+  "c:/texlive/2024/texmf-dist/tex/xelatex/xecjk/xeCJK.sty" 1715422651 183137 ed372550124703b2b73cbcc0b47cb20f ""
+  "c:/texlive/2024/texmf-dist/tex/xelatex/xecjk/xeCJKfntef.sty" 1715422651 39577 b470f8a1dbecc9c45c9bf05ca7db9188 ""
+  "c:/texlive/2024/texmf-dist/web2c/texmf.cnf" 1715415978 41983 7ec6bfd6bf34339a61f0f08f42298e60 ""
+  "c:/texlive/2024/texmf-var/web2c/xetex/xelatex.fmt" 1715422977 10852741 a60670c96a66b50afc8891fd83f189b3 ""
+  "c:/texlive/2024/texmf.cnf" 1715422824 713 e69b156964470283e0530f5060668171 ""
+  "position_paper_section3_en.tex" 1770710891 7132 b54ed31db3ca0d02c11f19a1d7b8949d ""
+  (generated)
+  "build/position_paper_section3_en.aux"
+  "build/position_paper_section3_en.log"
+  "build/position_paper_section3_en.xdv"
+  (rewritten before read)

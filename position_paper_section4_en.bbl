@@ -1,0 +1,13 @@
+\begin{thebibliography}{1}
+
+\bibitem{coholich2026sim2real}
+Alekas Koralewski, Sam Coholich, Solly Fuchs, Mikhail Lyubman, Kuan Fang, Deepak Pathak, Gavriel State, and Kimin Lee.
+\newblock {MANGO}: Sim2real generalization through a full-stack visual domain randomization pipeline.
+\newblock {\em CoRR}, abs/2601.09605, 2026.
+
+\bibitem{tian2024view}
+Shouyuan Tian, Arjun Gupta, Oier Mees, Simon Schmeisser, Serhii Hurov, Katja Bauer, Bastian Leibe, Wolfram Burgard, Lerrel Pinto, and Rudolf Lioutikov.
+\newblock View-invariant policy learning via zero-shot novel view synthesis.
+\newblock {\em CoRR}, abs/2409.03685, 2024.
+
+\end{thebibliography}

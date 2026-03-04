@@ -1,0 +1,28 @@
+\begin{thebibliography}{1}
+
+\bibitem{chang2024imitation}
+Jonathan Chang, Yuchen Zhang, and Scott Niekum.
+\newblock Imitation learning from observation through optimal transport.
+\newblock {\em The International Journal of Robotics Research}, 43(8):978--1000, 2024.
+
+\bibitem{coholich2026sim2real}
+Alekas Koralewski, Sam Coholich, Solly Fuchs, Mikhail Lyubman, Kuan Fang, Deepak Pathak, Gavriel State, and Kimin Lee.
+\newblock {MANGO}: Sim2real generalization through a full-stack visual domain randomization pipeline.
+\newblock {\em CoRR}, abs/2601.09605, 2026.
+
+\bibitem{mathieu2015deep}
+Michael Mathieu, Camille Couprie, and Yann LeCun.
+\newblock Deep multi-scale video prediction beyond mean square error.
+\newblock {\em CoRR}, abs/1511.05440, 2015.
+
+\bibitem{tian2024view}
+Shouyuan Tian, Arjun Gupta, Oier Mees, Simon Schmeisser, Serhii Hurov, Katja Bauer, Bastian Leibe, Wolfram Burgard, Lerrel Pinto, and Rudolf Lioutikov.
+\newblock View-invariant policy learning via zero-shot novel view synthesis.
+\newblock {\em CoRR}, abs/2409.03685, 2024.
+
+\bibitem{pmlr-v124-zweig20a}
+Aaron Zweig, Mohsen Najafi, Manish Saneian, Dale Schuurmans, and Richard Mann.
+\newblock Provably efficient third-person imitation from offline observation.
+\newblock In Jonas Peters and David Sontag, editors, {\em Proceedings of the 36th Conference on Uncertainty in Artificial Intelligence ({UAI})}, volume 124 of {\em Proceedings of Machine Learning Research}, pages 1854--1863. PMLR, 2020.
+
+\end{thebibliography}
